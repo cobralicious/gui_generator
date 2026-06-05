@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test wiedzy z Javy</title>
+<style>
+  :root{
+      --bg:#f6f7f8;
+      --card:rgba(255,255,255,0.85);
+      --primary:#007aff; /* Apple blue */
+      --primary-dark:#0060d6;
+      --primary-light:#e6f0ff;
+      --text:#1c1c1e;
+      --muted:#6e6e73;
+      --border:rgba(60,60,67,0.12);
+      --green:#34c759;
+      --green-light:#ecfdf3;
+      --red:#ff3b30;
+      --red-light:#fff3f3;
+      --amber:#ff9f0a;
+      --shadow:0 8px 20px rgba(0,0,0,0.06);
+      --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+   body{
+      font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      background:linear-gradient(180deg, #fbfbfc 0%, var(--bg) 100%);
+      color:var(--text);
+      min-height:100vh;
+      padding:36px 20px;
+      line-height:1.6;
+   }
+  .wrap{max-width:880px;margin:0 auto}
+  .app-header{text-align:center;margin-bottom:24px}
+  .app-header h1{font-size:1.9rem;font-weight:800;color:#0f172a;letter-spacing:-.5px}
+  .app-header h1 .accent{color:var(--primary)}
+  .app-header p{color:var(--muted);margin-top:6px;font-size:.95rem}
+
+   .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:30px;
+      border:1px solid var(--border);
+      transition:transform .18s ease,box-shadow .18s ease,backdrop-filter .18s ease;
+      will-change:transform;
+      backdrop-filter: blur(6px) saturate(110%);
+   }
+   .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,0.07)}
+
+  /* ---------- SETUP ---------- */
+  .setup h2{font-size:1.35rem;margin-bottom:6px}
+  .setup .sub{color:var(--muted);margin-bottom:24px}
+  .count-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+    gap:14px;
+    margin-bottom:24px;
+  }
+   .count-opt{
+      border:2px solid var(--border);
+      border-radius:12px;
+      padding:16px 12px;
+      text-align:center;
+      cursor:pointer;
+      transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;
+      background:#fff;
+      user-select:none;
+  }
+   .count-opt:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+   .count-opt.active{border-color:var(--primary);background:linear-gradient(180deg,rgba(0,122,255,0.06),rgba(0,122,255,0.02));box-shadow:0 8px 20px rgba(0,122,255,0.06)}
+  .count-opt .num{font-size:1.7rem;font-weight:800;color:var(--primary)}
+  .count-opt .lbl{font-size:.8rem;color:var(--muted);margin-top:2px}
+  .custom-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+  .custom-row label{font-size:.9rem;color:var(--muted)}
+  .custom-row input{
+    width:120px;padding:10px 12px;border:2px solid var(--border);
+    border-radius:10px;font-size:1rem;
+  }
+  .custom-row input:focus{outline:none;border-color:var(--primary)}
+  .pool-info{
+    background:var(--primary-light);color:var(--primary-dark);
+    padding:10px 14px;border-radius:10px;font-size:.85rem;margin-bottom:20px;
+    display:flex;align-items:center;gap:8px;
+  }
+
+  /* ---------- BUTTONS ---------- */
+   .btn{
+      border:none;border-radius:10px;padding:13px 22px;font-size:1rem;
+      font-weight:600;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease;display:inline-flex;
+      align-items:center;gap:8px;justify-content:center;
+      box-shadow:none;
+   }
+   .btn:active{transform:translateY(1px)}
+   .btn-primary{background:linear-gradient(180deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 6px 18px rgba(0,122,255,0.12)}
+   .btn-primary:hover{filter:brightness(.98)}
+  .btn-primary:disabled{background:#94a3b8;cursor:not-allowed}
+  .btn-ghost{background:#f1f5f9;color:var(--text)}
+  .btn-ghost:hover{background:#e2e8f0}
+  .btn-ghost:disabled{opacity:.45;cursor:not-allowed}
+  .btn-danger{background:var(--red);color:#fff}
+  .btn-danger:hover{background:#b91c1c}
+  .btn-success{background:var(--green);color:#fff}
+  .btn-success:hover{background:#15803d}
+  .btn-block{width:100%}
+  .btn-lg{padding:16px 28px;font-size:1.1rem}
+
+  /* ---------- QUIZ TOPBAR ---------- */
+  .quiz-top{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:18px;gap:12px;flex-wrap:wrap;
+  }
+  .timer{
+      display:inline-flex;align-items:center;gap:8px;
+      background:rgba(60,60,67,0.06);color:var(--muted);padding:8px 14px;border-radius:18px;
+      font-variant-numeric:tabular-nums;font-weight:700;font-size:.95rem;
+      letter-spacing:.3px;
+  }
+  .timer .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .qcounter{font-size:.9rem;color:var(--muted);font-weight:600}
+
+  .progress{height:8px;background:var(--border);border-radius:20px;overflow:hidden;margin-bottom:6px}
+   .progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),#4aa3ff);width:0;transition:width .35s cubic-bezier(.2,.9,.2,1)}
+  .progress-meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:22px}
+
+  /* ---------- QUESTION CARD ---------- */
+  .q-tag{
+    display:inline-block;background:var(--primary-light);color:var(--primary-dark);
+    font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:20px;
+    text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;
+  }
+  .q-text{font-size:1.12rem;font-weight:600;margin-bottom:8px;color:#0f172a}
+  .q-hint{font-size:.8rem;color:var(--muted);margin-bottom:18px;font-style:italic}
+  .options{display:flex;flex-direction:column;gap:12px}
+  .opt{
+    display:flex;align-items:flex-start;gap:13px;
+    border:2px solid var(--border);border-radius:12px;padding:14px 16px;
+    cursor:pointer;transition:.12s;background:#fff;
+  }
+   .opt:hover{border-color:rgba(0,122,255,0.12);background:linear-gradient(180deg,rgba(0,122,255,0.04),transparent)}
+   .opt.checked{border-color:var(--primary);background:linear-gradient(180deg,rgba(0,122,255,0.06),#ffffff)}
+  .opt input{margin-top:3px;width:19px;height:19px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+  .opt .letter{
+    font-weight:800;color:var(--primary);flex-shrink:0;min-width:22px;
+  }
+  .opt .opt-text{flex:1;font-size:.97rem}
+
+  .quiz-nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
+  .quiz-nav .spacer{flex:1}
+
+  /* ---------- QUESTION NAVIGATOR ---------- */
+  .navigator{
+    margin-top:24px;padding-top:20px;border-top:1px solid var(--border);
+  }
+  .navigator h4{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+  .nav-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .nav-dot{
+    width:38px;height:38px;border-radius:9px;border:2px solid var(--border);
+    background:#fff;font-size:.82rem;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.12s;color:var(--muted);
+  }
+  .nav-dot:hover{border-color:var(--primary)}
+  .nav-dot.answered{background:var(--green-light);border-color:var(--green);color:var(--green)}
+  .nav-dot.current{background:var(--primary);border-color:var(--primary);color:#fff}
+
+  /* ---------- RESULTS ---------- */
+  .result-head{text-align:center;margin-bottom:8px}
+  .result-head h2{font-size:1.5rem}
+   .score-circle{
+      width:200px;height:200px;border-radius:50%;margin:24px auto;position:relative;
+      display:flex;align-items:center;justify-content:center;position:relative;
+      background:conic-gradient(var(--primary) 0deg, var(--primary) 0deg, #f1f5f6 0deg);
+      box-shadow:0 8px 30px rgba(0,0,0,0.06);
+      border:1px solid rgba(60,60,67,0.04);
+      padding:10px;
+   }
+   .score-circle::after{
+      content:'';position:absolute;left:18px;right:18px;top:18px;bottom:18px;border-radius:50%;background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);z-index:0}
+   .score-circle .pct{font-size:2.6rem;font-weight:800;line-height:1;position:relative;color:var(--primary-dark);z-index:2}
+   .score-circle .pct-lbl{font-size:.85rem;opacity:.85;margin-top:6px;letter-spacing:.4px;color:var(--muted);position:relative;z-index:2}
+   .score-circle{transition:background .9s cubic-bezier(.22,.9,.22,1)}
+  .grade-badge{
+    display:inline-flex;flex-direction:column;align-items:center;
+    margin:0 auto 8px;
+  }
+  .grade-badge .g-num{font-size:2.4rem;font-weight:800}
+  .grade-badge .g-lbl{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .stats-row{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:14px;margin:24px 0;
+  }
+  .stat-box{
+    background:#f8fafc;border:1px solid var(--border);border-radius:12px;
+    padding:16px;text-align:center;
+  }
+  .stat-box .s-val{font-size:1.4rem;font-weight:800;color:#0f172a}
+  .stat-box .s-lbl{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+  .stat-box .s-val.ok{color:var(--green)}
+  .stat-box .s-val.bad{color:var(--red)}
+  .result-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+  .result-actions .btn{flex:1;min-width:160px}
+
+  /* ---------- REVIEW ---------- */
+  .review-list{margin-top:24px;display:flex;flex-direction:column;gap:18px}
+  .review-item{
+      border:1px solid var(--border);border-left:6px solid var(--red);
+      border-radius:12px;padding:18px 20px;background:#fff;transition:transform .12s ease;
+  }
+  .review-item.correct{border-left-color:var(--green)}
+  .review-item .ri-num{font-size:.75rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .review-item .ri-q{font-weight:600;margin-bottom:14px;color:#0f172a}
+  .ri-opt{
+    padding:9px 13px;border-radius:9px;font-size:.9rem;margin-bottom:7px;
+    display:flex;align-items:flex-start;gap:9px;border:1px solid transparent;
+  }
+  .ri-opt .ri-letter{font-weight:800;flex-shrink:0}
+  .ri-opt.is-correct{background:var(--green-light);border-color:#86efac;color:#14532d}
+  .ri-opt.user-wrong{background:var(--red-light);border-color:#fca5a5;color:#7f1d1d}
+  .ri-opt.neutral{background:#f8fafc;color:var(--muted)}
+  .ri-flags{margin-left:auto;font-size:.72rem;font-weight:700;white-space:nowrap}
+  .review-empty{text-align:center;padding:30px;color:var(--green);font-weight:600}
+
+  .hidden{display:none !important}
+  .center{text-align:center}
+  footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:26px}
+
+/* subtle entrance animation */
+.card{opacity:0;transform:translateY(6px);animation:cardIn .42s ease forwards}
+@keyframes cardIn{to{opacity:1;transform:none}}
+
+  @media(max-width:640px){
+    .card{padding:22px 18px}
+    .score-circle{width:170px;height:170px}
+    .score-circle .pct{font-size:2.6rem}
+    .app-header h1{font-size:1.5rem}
+    .nav-dot{width:34px;height:34px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="app-header">
+    <h1>☕ Test wiedzy z <span class="accent">ХUI</span></h1>
+    <p>Klasy abstrakcyjne · Interfejsy · Rekordy · Enum · Lambdy · Streamy · Generyki · Kolekcje · Wielowątkowość</p>
+  </div>
+
+  <!-- ===================== SETUP ===================== -->
+  <div id="screen-setup" class="card setup">
+    <h2>Skonfiguruj swój test</h2>
+    <p class="sub">Wybierz liczbę pytań. Zostaną wylosowane w losowej kolejności, bez powtórzeń.</p>
+
+    <div class="count-grid" id="countGrid">
+      <div class="count-opt" data-count="10"><div class="num">10</div><div class="lbl">pytań</div></div>
+      <div class="count-opt active" data-count="20"><div class="num">20</div><div class="lbl">pytań</div></div>
+      <div class="count-opt" data-count="30"><div class="num">30</div><div class="lbl">pytań</div></div>
+      <div class="count-opt" data-count="50"><div class="num">50</div><div class="lbl">pytań</div></div>
+    </div>
+
+    <div class="custom-row">
+      <label for="customCount">…lub własna liczba:</label>
+      <input type="number" id="customCount" min="1" placeholder="np. 75">
+      <span style="font-size:.85rem;color:var(--muted)">(maks. <span id="maxPool">?</span>)</span>
+    </div>
+
+    <div class="pool-info">
+      <span>📚</span>
+      <span>Baza pytań zawiera <strong id="poolCount">0</strong> pytań z materiału PDF.</span>
+    </div>
+
+    <button class="btn btn-primary btn-lg btn-block" id="startBtn">🚀 Rozpocznij test</button>
+  </div>
+
+  <!-- ===================== QUIZ ===================== -->
+  <div id="screen-quiz" class="card hidden">
+    <div class="quiz-top">
+      <div class="timer"><span class="dot"></span><span id="timerDisplay">00:00</span></div>
+      <div class="qcounter">Pytanie <span id="curNum">1</span> / <span id="totNum">20</span></div>
+    </div>
+
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-meta">
+      <span><span id="answeredCount">0</span> odpowiedzianych</span>
+      <span id="progressPct">0%</span>
+    </div>
+
+    <div id="questionArea"></div>
+
+    <div class="quiz-nav">
+      <button class="btn btn-ghost" id="prevBtn">← Poprzednie</button>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" id="nextBtn">Następne →</button>
+      <button class="btn btn-danger" id="finishBtn">✓ Zakończ test</button>
+    </div>
+
+    <div class="navigator">
+      <h4>Nawigacja po pytaniach</h4>
+      <div class="nav-grid" id="navGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===================== RESULTS ===================== -->
+  <div id="screen-results" class="card hidden">
+    <div class="result-head">
+      <h2>🏁 Wynik testu</h2>
+    </div>
+
+    <div class="score-circle" id="scoreCircle">
+      <div class="pct" id="scorePct">0%</div>
+      <div class="pct-lbl">poprawnych</div>
+    </div>
+
+    <div class="grade-badge">
+      <div class="g-num" id="gradeNum">—</div>
+      <div class="g-lbl">Ocena</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box"><div class="s-val ok" id="statCorrect">0</div><div class="s-lbl">Poprawne</div></div>
+      <div class="stat-box"><div class="s-val bad" id="statWrong">0</div><div class="s-lbl">Błędne</div></div>
+      <div class="stat-box"><div class="s-val" id="statTime">00:00</div><div class="s-lbl">Czas</div></div>
+      <div class="stat-box"><div class="s-val" id="statTotal">0</div><div class="s-lbl">Pytań</div></div>
+    </div>
+
+    <div class="stat-box" style="margin-bottom:20px">
+      <div class="s-lbl" style="margin-bottom:2px">Data rozpoczęcia</div>
+      <div class="s-val" id="statDate" style="font-size:1rem">—</div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-ghost" id="showErrorsBtn">🔍 Pokaż błędy</button>
+      <button class="btn btn-primary" id="retryBtn">🔄 Spróbuj ponownie</button>
+    </div>
+  </div>
+
+  <!-- ===================== REVIEW ===================== -->
+  <div id="screen-review" class="card hidden">
+    <div class="result-head" style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="font-size:1.3rem">📋 Praca nad błędami</h2>
+      <button class="btn btn-ghost" id="backToResultsBtn">← Wróć do wyniku</button>
+    </div>
+    <p class="sub" style="color:var(--muted);margin-top:6px" id="reviewSummary"></p>
+    <div class="review-list" id="reviewList"></div>
+    <div style="margin-top:24px">
+      <button class="btn btn-primary btn-block" id="retryBtn2">🔄 Spróbuj ponownie</button>
+    </div>
+  </div>
+
+  <footer>Test wygenerowany na podstawie 200+ pytań z materiału PDF · czysty HTML/CSS/JS</footer>
+</div>
+
+<script>
+/* =========================================================
+   BAZA PYTAŃ
+   Każdy obiekt: { q: treść, o: [opcje], c: [indeksy poprawnych] }
+   Odpowiedzi pochodzą z PDF, warianty błędne ułożone dodatkowo.
+   ========================================================= */
+const QUESTIONS = [
+// ---------- KLASY ABSTRAKCYJNE ----------
+{q:`Które stwierdzenie najlepiej opisuje różnicę między klasą abstrakcyjną a interfejsem w kontekście dziedziczenia w Javie?`,
+ o:[`Klasa abstrakcyjna może mieć pola stanu, metody z implementacją i konstruktory, a klasa rozszerza tylko jedną. Interfejs (od Javy 8) ma metody default i static, nie przechowuje stanu poza static final, a klasa implementuje wiele interfejsów`,
+    `Klasa abstrakcyjna i interfejs są identyczne — oba mogą mieć konstruktory i pola stanu, a klasa może dziedziczyć po wielu z nich`,
+    `Interfejs może przechowywać dowolny stan instancyjny i mieć konstruktory, a klasa abstrakcyjna nie może mieć metod z implementacją`,
+    `Klasa może rozszerzać wiele klas abstrakcyjnych jednocześnie, ale implementować tylko jeden interfejs`],
+ c:[0]},
+{q:`Klasa abstrakcyjna Animal ma metodę abstrakcyjną makeSound() i nieabstrakcyjną sleep(). Dog dziedziczy po Animal i implementuje makeSound(). GoldenRetriever dziedziczy po Dog, ale nie nadpisuje makeSound(). Jakie jest zachowanie GoldenRetriever?`,
+ o:[`Użyje implementacji makeSound() z klasy Dog (bo jej nie nadpisuje), a sleep() dziedziczy bez zmian z Animal`,
+    `Wystąpi błąd kompilacji, bo GoldenRetriever musi nadpisać makeSound()`,
+    `Użyje abstrakcyjnej makeSound() z Animal i rzuci wyjątek w czasie wykonania`,
+    `Metoda sleep() musi zostać ponownie zaimplementowana, inaczej kod się nie skompiluje`],
+ c:[0]},
+{q:`Które z poniższych modyfikatorów zastosowane do metody ABSTRAKCYJNEJ w klasie abstrakcyjnej spowodują błąd kompilacji? (zaznacz wszystkie)`,
+ o:[`private`,`final`,`static`,`public`],
+ c:[0,1,2]},
+{q:`Co się stanie, gdy klasa abstrakcyjna nie zawiera żadnej metody abstrakcyjnej, ale ma modyfikator abstract przy deklaracji klasy?`,
+ o:[`Skompiluje się bez błędów; nie można jej instancjonować (new), ale może być rozszerzana przez inne klasy`,
+    `Błąd kompilacji — klasa abstrakcyjna musi mieć co najmniej jedną metodę abstrakcyjną`,
+    `Zachowa się jak zwykła klasa i będzie można utworzyć jej instancję przez new`,
+    `Skompiluje się, ale nie będzie mogła być rozszerzana przez inne klasy`],
+ c:[0]},
+{q:`Klasa abstrakcyjna ma konstruktor z parametrem. Klasa potomna nie definiuje żadnego konstruktora. Jakie jest zachowanie kodu?`,
+ o:[`Błąd kompilacji — klasa potomna musi jawnie zdefiniować konstruktor i wywołać super(parametr)`,
+    `Kod się skompiluje; kompilator wygeneruje domyślny konstruktor wywołujący super()`,
+    `Klasa potomna odziedziczy konstruktor z parametrem z klasy abstrakcyjnej`,
+    `Błąd wystąpi dopiero w czasie wykonania, przy próbie utworzenia obiektu`],
+ c:[0]},
+{q:`Które stwierdzenia dotyczące pól statycznych w klasie abstrakcyjnej są prawdziwe? (zaznacz wszystkie)`,
+ o:[`Pole statyczne należy do klasy, a nie do konkretnej instancji`,
+    `Wszystkie obiekty danej klasy współdzielą tę samą wartość pola statycznego`,
+    `Można odwołać się do niego przez nazwę klasy, nawet bez tworzenia obiektu`,
+    `Każda instancja klasy posiada własną, niezależną kopię pola statycznego`],
+ c:[0,1,2]},
+{q:`Klasa abstrakcyjna Shape ma metodę abstrakcyjną area() i nieabstrakcyjną describe(), która wewnętrznie wywołuje area(). Jak nazywa się ten wzorzec i jaka jest jego główna korzyść?`,
+ o:[`Template Method — eliminacja duplikacji kodu (DRY); szkielet algorytmu jest w klasie nadrzędnej, a szczegóły w podklasach`,
+    `Singleton — gwarancja istnienia tylko jednej instancji klasy w aplikacji`,
+    `Factory Method — tworzenie obiektów bez wskazywania ich konkretnej klasy`,
+    `Observer — automatyczne powiadamianie obiektów o zmianach stanu`],
+ c:[0]},
+{q:`Co oznacza sytuacja, gdy klasa abstrakcyjna implementuje interfejs, ale nie implementuje wszystkich jego metod?`,
+ o:[`Jest to dozwolone — klasa abstrakcyjna pozostawia implementację brakujących metod swoim konkretnym podklasom`,
+    `Błąd kompilacji — klasa implementująca interfejs musi zaimplementować wszystkie metody`,
+    `Dozwolone, ale brakujące metody automatycznie otrzymują puste ciało {} od kompilatora`,
+    `Dozwolone tylko, jeśli klasa oznaczy interfejs jako opcjonalny`],
+ c:[0]},
+{q:`Dwie klasy abstrakcyjne Vehicle i Machine definiują metodę start(). Klasa Car chce dziedziczyć po obu. Jakie jest ograniczenie Javy i jak je obejść?`,
+ o:[`Java nie wspiera wielokrotnego dziedziczenia klas — obejście to interfejsy (można implementować wiele) lub kompozycja`,
+    `Java wspiera wielokrotne dziedziczenie klas abstrakcyjnych, więc wystarczy extends Vehicle, Machine`,
+    `Ograniczenie dotyczy tylko klas konkretnych; abstrakcyjne można dziedziczyć wielokrotnie`,
+    `Nie ma żadnego ograniczenia — wystarczy nadpisać metodę start() w klasie Car`],
+ c:[0]},
+{q:`Klasa abstrakcyjna ma metodę z modyfikatorem final oraz metodę abstrakcyjną. Jakie jest zachowanie podklasy wobec tych metod?`,
+ o:[`Metody final NIE można nadpisać (błąd przy próbie), a metodę abstrakcyjną podklasa MUSI zaimplementować`,
+    `Obie metody muszą zostać nadpisane przez podklasę, inaczej błąd kompilacji`,
+    `Metodę final można nadpisać, a abstrakcyjna jest opcjonalna do implementacji`,
+    `Żadnej z tych metod nie można nadpisać w podklasie`],
+ c:[0]},
+{q:`Klasa abstrakcyjna AbstractProcessor ma chroniony (protected) konstruktor. Co to oznacza dla kodu poza pakietem tej klasy?`,
+ o:[`Nie może utworzyć instancji, ale MOŻE dziedziczyć po tej klasie — protected jest widoczny dla podklas także w innym pakiecie`,
+    `Nie może ani tworzyć instancji, ani dziedziczyć po tej klasie`,
+    `Może swobodnie tworzyć instancje przez new, bo protected działa jak public`,
+    `protected konstruktor jest widoczny tylko w tym samym pakiecie, więc dziedziczenie poza nim jest niemożliwe`],
+ c:[0]},
+{q:`Która z poniższych sytuacji spowoduje błąd w czasie KOMPILACJI, a nie w czasie wykonania programu?`,
+ o:[`Wywołanie metody nieistniejącej w deklarowanym typie referencji (błąd typu/składni)`,
+    `Rzutowanie obiektu na niezgodny typ wykryte przy wykonaniu (ClassCastException)`,
+    `Odwołanie do pola obiektu o wartości null (NullPointerException)`,
+    `Dzielenie liczby całkowitej przez zero (ArithmeticException)`],
+ c:[0]},
+{q:`Jak zachowuje się polimorfizm, gdy referencja typu klasy abstrakcyjnej wskazuje na obiekt klasy konkretnej i wywoływana jest metoda istniejąca w obu (nieabstrakcyjna w abstrakcyjnej, nadpisana w konkretnej)?`,
+ o:[`Zostanie wywołana implementacja z klasy konkretnej (obiektu), a nie z typu referencji`,
+    `Zostanie wywołana implementacja z klasy abstrakcyjnej (typu referencji)`,
+    `Wystąpi błąd kompilacji z powodu niejednoznaczności metody`,
+    `Wybór metody zależy od typu referencji, a nie od rzeczywistego obiektu`],
+ c:[0]},
+{q:`AbstractCache ma abstrakcyjną get() i nieabstrakcyjną getOrDefault() wywołującą get(). Tworzona jest klasa anonimowa implementująca AbstractCache. Które stwierdzenia są prawdziwe? (zaznacz wszystkie)`,
+ o:[`Klasa anonimowa MUSI zaimplementować metodę abstrakcyjną get()`,
+    `Metoda getOrDefault() działa automatycznie i nie wymaga nadpisania`,
+    `Wywołanie getOrDefault() wewnętrznie użyje wersji get() z klasy anonimowej`,
+    `Klasa anonimowa musi nadpisać zarówno get(), jak i getOrDefault()`],
+ c:[0,1,2]},
+{q:`Payment ma abstrakcyjną validate() i nieabstrakcyjną process() (wywołującą validate()). CreditCardPayment nadpisuje validate(), a SecureCreditCardPayment dziedziczy po nim i też nadpisuje validate(). Która validate() zostanie wywołana przy process() na obiekcie SecureCreditCardPayment?`,
+ o:[`validate() z klasy SecureCreditCardPayment`,
+    `validate() z klasy Payment (typu bazowego)`,
+    `validate() z klasy CreditCardPayment`,
+    `Błąd kompilacji z powodu wielokrotnego nadpisania validate()`],
+ c:[0]},
+{q:`Która z poniższych kombinacji modyfikatorów zastosowana do klasy jest poprawna składniowo w Javie?`,
+ o:[`public abstract class — poprawna kombinacja`,
+    `abstract final class — sprzeczne modyfikatory, błąd kompilacji`,
+    `private abstract class (jako klasa zewnętrzna/top-level)`,
+    `final abstract class — klasa finalna i abstrakcyjna jednocześnie`],
+ c:[0]},
+{q:`Klasa abstrakcyjna Repository ma abstrakcyjną findById(). UserRepository i ProductRepository ją implementują. Chcesz dodać wspólną logikę cachowania bez modyfikowania klas potomnych. Które podejście jest najlepsze?`,
+ o:[`Wprowadzić klasę abstrakcyjną CachedRepository pomiędzy Repository a konkretnymi klasami, która nadpisuje findById() i dodaje cachowanie`,
+    `Skopiować logikę cachowania do każdej klasy potomnej osobno`,
+    `Dodać logikę cachowania bezpośrednio w Repository jako metodę static`,
+    `Usunąć abstrakcyjną findById() i zastąpić ją metodą final`],
+ c:[0]},
+{q:`AbstractTask implementuje Runnable i oznacza run() jako abstrakcyjną. ConcreteTask dziedziczy po AbstractTask i implementuje run(). Obiekt ConcreteTask przekazano do Thread. Które stwierdzenie jest poprawne?`,
+ o:[`Kod skompiluje się poprawnie i wątek wykona metodę run() z ConcreteTask`,
+    `Błąd kompilacji — nie można oznaczyć run() z Runnable jako abstrakcyjnej`,
+    `Wątek wykona pustą metodę run() z interfejsu Runnable`,
+    `Runtime rzuci wyjątek, bo AbstractTask nie implementuje run()`],
+ c:[0]},
+{q:`Klasa abstrakcyjna ma 10 podklas: 9 nadpisuje calculateFee() identycznie, a 1 ma specyficzną implementację. Jakie jest najlepsze działanie refaktoryzacyjne?`,
+ o:[`Przenieść wspólną implementację do klasy nadrzędnej jako metodę konkretną i usunąć nadpisania z 9 klas; dziesiąta zostawia swoje nadpisanie`,
+    `Oznaczyć calculateFee() jako final we wszystkich 9 klasach`,
+    `Pozostawić wszystko bez zmian — duplikacja w 9 klasach jest poprawna`,
+    `Usunąć metodę z dziesiątej klasy i wymusić wspólną implementację dla wszystkich`],
+ c:[0]},
+{q:`Które stwierdzenia o klasie abstrakcyjnej w kontekście serializacji są prawdziwe? (zaznacz wszystkie)`,
+ o:[`Podklasy klasy abstrakcyjnej implementującej Serializable same stają się serializowalne`,
+    `Podklasa może być serializowalna, nawet jeśli klasa abstrakcyjna nadrzędna nią nie jest`,
+    `Klasa abstrakcyjna nie musi definiować serialVersionUID, choć jest to zalecane`,
+    `Klasa abstrakcyjna musi być oznaczona jako final, aby jej podklasy mogły być serializowane`],
+ c:[0,1,2]},
+{q:`W klasie abstrakcyjnej zdefiniowano wyłącznie jeden, prywatny konstruktor. Jakie są konsekwencje architektoniczne?`,
+ o:[`Klasa nie może mieć żadnych podklas i może służyć jako kontener dla statycznych pól/metod`,
+    `Może być dziedziczona tylko przez klasy w tym samym pakiecie`,
+    `Można tworzyć jej instancje wyłącznie przez metody statyczne`,
+    `Prywatny konstruktor nie wpływa na możliwość dziedziczenia`],
+ c:[0]},
+{q:`Próba dodania modyfikatora static do metody abstrakcyjnej kończy się błędem kompilacji. Jaka jest główna teoretyczna przyczyna?`,
+ o:[`static należy do klasy, a metoda abstrakcyjna oczekuje implementacji w konkretnej podklasie (należy do instancji) — to sprzeczność`,
+    `Metody statyczne nie mogą zwracać wartości, a abstrakcyjne muszą`,
+    `Jest to dozwolone — static abstract tworzy metodę klasową do nadpisania`,
+    `Ograniczenie wynika tylko z wydajności JVM, nie z semantyki`],
+ c:[0]},
+{q:`Klasa abstrakcyjna staje się częścią hierarchii podlegającej serializacji, ale sama nie implementuje Serializable. Co zajdzie podczas deserializacji obiektu klasy pochodnej?`,
+ o:[`Zostanie wywołany domyślny konstruktor (bezparametrowy) pierwszej nieserializowalnej klasy, a potem zdeserializowane pola klas serializowalnych`,
+    `Cała hierarchia zostanie pominięta i obiekt będzie null`,
+    `Deserializacja rzuci NotSerializableException natychmiast`,
+    `Wszystkie pola, także klasy abstrakcyjnej, zostaną odtworzone z bajtów`],
+ c:[0]},
+{q:`Interfejs definiuje metodę default. Klasa abstrakcyjna implementująca ten interfejs deklaruje tę samą metodę ponownie, ale z modyfikatorem abstract. Jaki będzie skutek?`,
+ o:[`Konkretne podklasy tej klasy abstrakcyjnej będą musiały zaimplementować tę metodę`,
+    `Błąd kompilacji — nie można ponownie uczynić metody default abstrakcyjną`,
+    `Metoda default z interfejsu nadal będzie używana przez podklasy`,
+    `Klasa abstrakcyjna musi natychmiast dostarczyć implementację tej metody`],
+ c:[0]},
+{q:`Dlaczego kompilator uzna połączenie modyfikatorów synchronized i abstract w deklaracji metody za poważny błąd?`,
+ o:[`synchronized definiuje blokadę dla konkretnego ciała metody, a abstract oznacza brak ciała (implementacja w podklasie) — to sprzeczność`,
+    `synchronized i abstract są kompatybilne, blokada powstaje w podklasie`,
+    `Błąd wynika z tego, że synchronized można stosować tylko do pól`,
+    `Kompilator akceptuje to, ale ostrzega o możliwym deadlocku`],
+ c:[0]},
+{q:`Wzorzec Template Method wykorzystuje klasy abstrakcyjne. Jakie kombinacje modyfikatorów są w nim najczęściej stosowane na poziomie metod?`,
+ o:[`public final (metoda szablonowa, by jej nie nadpisać) oraz protected abstract (kroki do zaimplementowania)`,
+    `Wszystkie metody public abstract, aby wymusić nadpisanie każdej z nich`,
+    `private final dla metody szablonowej i public dla wszystkich kroków`,
+    `static dla metody szablonowej i abstract dla kroków`],
+ c:[0]},
+{q:`Zadeklarowano zagnieżdżoną (nested) klasę abstrakcyjną z modyfikatorem private. Jakie ograniczenia nakłada to na jej użycie?`,
+ o:[`Jest widoczna TYLKO wewnątrz klasy zewnętrznej — nikt z zewnątrz nie może po niej dziedziczyć, tworzyć instancji ani odwołać się do jej nazwy`,
+    `Jest widoczna w całym pakiecie klasy zewnętrznej`,
+    `Może być dziedziczona przez dowolną klasę, ale nie instancjonowana`,
+    `private nie ma znaczenia dla klas zagnieżdżonych — są zawsze publiczne`],
+ c:[0]},
+{q:`Programista deklaruje w klasie abstrakcyjnej metodę public abstract String toString(). Jak wpływa to na kompilację i obiektowość?`,
+ o:[`Wymusza na wszystkich konkretnych podklasach implementację metody toString()`,
+    `Błąd kompilacji — nie można nadpisać metody z Object jako abstrakcyjnej`,
+    `Nie ma efektu, bo toString() jest już zaimplementowane w Object`,
+    `Powoduje, że podklasy dziedziczą domyślne toString() z Object`],
+ c:[0]},
+{q:`Tworzona jest klasa anonimowa rozszerzająca klasę abstrakcyjną, która ma wyłącznie konstruktory z parametrami. Jak zachowa się kompilator?`,
+ o:[`Zażąda jawnego wywołania konstruktora nadrzędnego z odpowiednimi argumentami w nawiasach po new`,
+    `Automatycznie wywoła konstruktor bezparametrowy`,
+    `Błąd — klasy anonimowej nie można utworzyć z klasy abstrakcyjnej z parametrami`,
+    `Argumenty można pominąć, kompilator użyje wartości domyślnych`],
+ c:[0]},
+{q:`W Javie 17 zdefiniowano zapieczętowaną (sealed) klasę abstrakcyjną. Co wyróżnia to podejście?`,
+ o:[`Pozwala precyzyjnie kontrolować, które klasy mogą dziedziczyć — umożliwia tworzenie zamkniętych, przewidywalnych hierarchii`,
+    `Oznacza, że klasy nie można w ogóle dziedziczyć`,
+    `Automatycznie czyni wszystkie podklasy final`,
+    `Pozwala na nieograniczone dziedziczenie, ale blokuje instancjonowanie`],
+ c:[0]},
+{q:`Zarówno klasa abstrakcyjna, jak i dziedzicząca po niej klasa konkretna mają niestatyczne bloki inicjalizacyjne. W jakiej kolejności zostaną wykonane?`,
+ o:[`Najpierw bloki inicjalizacyjne klasy nadrzędnej (abstrakcyjnej), potem klasy potomnej`,
+    `Najpierw bloki klasy potomnej, potem nadrzędnej`,
+    `Bloki niestatyczne wykonują się dopiero po konstruktorach`,
+    `Kolejność jest nieokreślona i zależy od JVM`],
+ c:[0]},
+{q:`Klasa abstrakcyjna definiuje chronioną metodę statyczną. Klasa dziedzicząca definiuje metodę statyczną o identycznej sygnaturze. Jak interpretuje to specyfikacja Javy?`,
+ o:[`To UKRYCIE (hiding), a nie nadpisanie — metoda statyczna podklasy ukrywa metodę statyczną nadrzędnej`,
+    `To nadpisanie (override) z polimorfizmem dynamicznym`,
+    `Błąd kompilacji — nie można powtórzyć metody statycznej`,
+    `Metoda potomna przeciąża (overload) metodę nadrzędną`],
+ c:[0]},
+{q:`W jakim konkretnym przypadku użycie klasy abstrakcyjnej (zamiast interfejsu) pozostaje technologicznie niezastąpione? (zaznacz wszystkie)`,
+ o:[`Gdy potrzebne są pola instancyjne z modyfikatorami innymi niż public static final`,
+    `Gdy potrzebne są konstruktory z logiką inicjalizacji`,
+    `Gdy potrzebna jest kontrola dostępu do pól (private, protected)`,
+    `Gdy potrzebne jest wielokrotne dziedziczenie typu`],
+ c:[0,1,2]},
+{q:`Metoda abstrakcyjna deklaruje zgłoszenie wyjątku kontrolowanego (np. IOException). Jakie reguły obowiązują klasę podrzędną przy nadpisywaniu? (zaznacz wszystkie poprawne)`,
+ o:[`Może nie zgłaszać żadnego wyjątku kontrolowanego`,
+    `Może zgłaszać ten sam wyjątek (IOException)`,
+    `Może zgłaszać podtyp wyjątku (np. FileNotFoundException)`,
+    `Może zgłaszać nadtyp wyjątku (np. Exception)`],
+ c:[0,1,2]},
+{q:`Jak środowisko uruchomieniowe Javy interpretuje rzutowanie istniejącego obiektu na typ klasy abstrakcyjnej?`,
+ o:[`JVM sprawdza w runtime, czy obiekt jest instancją tej klasy lub jej podklasy; jeśli tak — rzutowanie się powiedzie, jeśli nie — ClassCastException`,
+    `Rzutowanie zawsze się powiedzie, bo klasa abstrakcyjna jest typem bazowym`,
+    `Błąd kompilacji — nie można rzutować na typ abstrakcyjny`,
+    `JVM tworzy nową instancję klasy abstrakcyjnej podczas rzutowania`],
+ c:[0]},
+{q:`W konstruktorze klasy abstrakcyjnej programista wywołuje metodę zadeklarowaną w tej klasie jako abstrakcyjna. Z czym wiąże się to w praktyce?`,
+ o:[`Jest dozwolone składniowo, ale prowadzi do błędu logicznego — metoda zostanie wywołana na niezainicjalizowanym w pełni obiekcie podklasy`,
+    `Błąd kompilacji — nie można wywołać metody abstrakcyjnej w konstruktorze`,
+    `Jest bezpieczne i zalecane — metoda zawsze działa na w pełni gotowym obiekcie`,
+    `Powoduje natychmiastowy NullPointerException przy każdym uruchomieniu`],
+ c:[0]},
+{q:`Metoda abstrakcyjna ma domyślny modyfikator dostępu (package-private). Klasa rozszerzająca znajduje się w całkowicie innym pakiecie. Jakie będą skutki?`,
+ o:[`Wystąpi błąd kompilacji`,
+    `Kod skompiluje się, ale metoda będzie niedostępna w runtime`,
+    `Klasa potomna odziedziczy metodę jako private`,
+    `Kompilator automatycznie zmieni dostęp na public`],
+ c:[0]},
+{q:`Które stwierdzenie najlepiej oddaje architektoniczną przyczynę ograniczenia wielokrotnego dziedziczenia klas w Javie?`,
+ o:[`Problem diamentowy (diamond problem) — niejednoznaczność, która metoda z którego rodzica powinna być dziedziczona`,
+    `Brak wystarczającej pamięci w JVM na wiele klas bazowych`,
+    `Wielokrotne dziedziczenie znacząco spowalnia kompilację`,
+    `Java nie obsługuje tablic wirtualnych metod dla wielu klas`],
+ c:[0]},
+{q:`Podczas nadpisywania metody abstrakcyjnej programista zmienia deklarowany typ zwracany. Jaka modyfikacja jest dopuszczalna przez kompilator?`,
+ o:[`Zmiana typu zwracanego na PODTYP (bardziej szczegółowy) — kowariancja`,
+    `Zmiana typu zwracanego na NADTYP (bardziej ogólny) — kontrawariancja`,
+    `Typ zwracany musi pozostać dokładnie identyczny`,
+    `Można zmienić na dowolny typ, nawet niespokrewniony`],
+ c:[0]},
+{q:`Architekt deklaruje całą klasę z modyfikatorem final, a potem próbuje dodać do niej metody oznaczone abstract. Jaką ocenę wyda kompilator?`,
+ o:[`Błąd — nie da się jednocześnie zabronić dziedziczenia (final) i wymagać nadpisania metody (abstract)`,
+    `Skompiluje się — final dotyczy klasy, a abstract metody, więc nie kolidują`,
+    `Kompilator zignoruje modyfikator final`,
+    `Klasa stanie się zwykłą klasą abstrakcyjną bez ostrzeżeń`],
+ c:[0]},
+// ---------- REKORDY ----------
+{q:`Które stwierdzenie najlepiej opisuje główny cel wprowadzenia rekordów w Javie (Java 16)?`,
+ o:[`Automatyczne, bezpieczne generowanie equals(), hashCode() i toString() oraz eliminacja boilerplate w klasach DTO/POJO`,
+    `Umożliwienie wielokrotnego dziedziczenia w klasach danych`,
+    `Zastąpienie interfejsów funkcyjnych w programowaniu funkcyjnym`,
+    `Automatyczne tworzenie mutowalnych obiektów z setterami`],
+ c:[0]},
+{q:`Deweloper chce dodać do rekordu własną logikę walidacji parametrów wejściowych. Które podejście jest zgodne ze specyfikacją rekordów?`,
+ o:[`Użycie konstruktora kompaktowego lub jawne nadpisanie konstruktora kanonicznego`,
+    `Dodanie metody init() wywoływanej automatycznie po utworzeniu`,
+    `Nadpisanie metody validate() dziedziczonej z java.lang.Record`,
+    `Walidacja jest niemożliwa w rekordach, bo są niezmienne`],
+ c:[0]},
+{q:`Czy rekord może rozszerzać inną klasę?`,
+ o:[`Nie — rekord jest final, nie można po nim dziedziczyć ani nie może dziedziczyć po innych klasach (poza niejawnym Record)`,
+    `Tak, rekord może rozszerzać dowolną jedną klasę abstrakcyjną`,
+    `Tak, ale tylko klasy oznaczone jako sealed`,
+    `Tak, rekord może dziedziczyć po wielu klasach jednocześnie`],
+ c:[0]},
+{q:`Zespół rozważa użycie rekordów jako kluczy w HashMap. Czy jest to bezpieczne?`,
+ o:[`Tak — rekordy automatycznie zapewniają poprawne equals() i hashCode() oraz są niemodyfikowalne`,
+    `Nie — rekordy nie implementują metody hashCode()`,
+    `Bezpieczne tylko, jeśli ręcznie nadpiszemy equals()`,
+    `Nie — rekordy są mutowalne i ich hashCode się zmienia`],
+ c:[0]},
+{q:`Deweloper chce dodać do rekordu dodatkowe pole instancji, które nie jest częścią jego komponentów. Jaki będzie wynik kompilacji?`,
+ o:[`Błąd kompilacji — wszystkie pola instancyjne (nie-statyczne) muszą odpowiadać komponentom zadeklarowanym w nagłówku rekordu`,
+    `Skompiluje się — pole będzie traktowane jako prywatne final`,
+    `Skompiluje się, ale pole nie zostanie uwzględnione w equals()`,
+    `Dozwolone tylko dla pól typu prymitywnego`],
+ c:[0]},
+{q:`W którym scenariuszu użycie rekordu byłoby NIEodpowiednie?`,
+ o:[`Gdy potrzebujemy klasy mutowalnej lub dziedziczącej po innej klasie (poza Object)`,
+    `Gdy klasa ma mieć poprawne equals() i hashCode()`,
+    `Gdy klasa ma przechowywać wiele pól tego samego typu`,
+    `Gdy klasa ma być używana jako klucz w mapie`],
+ c:[0]},
+{q:`Które stwierdzenie precyzyjnie opisuje gwarancje niemutowalności rekordu?`,
+ o:[`Komponenty rekordu są prywatnymi polami final — nie można zmienić ich wartości po utworzeniu obiektu`,
+    `Komponenty są publiczne, ale chronione przed zmianą przez settery`,
+    `Rekord blokuje także modyfikację zawartości obiektów wskazywanych przez pola`,
+    `Niemutowalność dotyczy tylko pól typu prymitywnego`],
+ c:[0]},
+{q:`Która cecha odróżnia rekord od klasy oznaczonej jako final, zawierającej tylko pola final?`,
+ o:[`Automatyczne generowanie boilerplate: konstruktor kanoniczny, akcesory bez get (np. x()), equals()/hashCode()/toString() oraz niejawne dziedziczenie po java.lang.Record`,
+    `Rekord pozwala na mutowalność pól, a finalna klasa nie`,
+    `Rekord może dziedziczyć po innych klasach, a finalna klasa nie`,
+    `Rekord wymaga ręcznego napisania equals() i hashCode()`],
+ c:[0]},
+{q:`Dlaczego rekordy mogą powodować problemy z niektórymi bibliotekami serializacji JSON?`,
+ o:[`Rekordy mają inny model dostępu do pól niż JavaBeany — używają akcesorów bez prefiksu (xxx()) zamiast getterów (getXxx())`,
+    `Rekordy w ogóle nie mogą być serializowane do JSON`,
+    `Rekordy nie mają konstruktora publicznego potrzebnego do deserializacji`,
+    `Rekordy zmieniają nazwy pól podczas serializacji`],
+ c:[0]},
+{q:`Dlaczego w Javie nie istnieje wbudowana metoda withXxx() dla rekordów (w odróżnieniu od data classes w Kotlinie)?`,
+ o:[`Java dąży do minimalizmu i jawności — kopia z modyfikacją jednego pola jest trywialna przez jawne użycie konstruktora`,
+    `Metoda withXxx() istnieje, ale jest prywatna`,
+    `Rekordy są mutowalne, więc withXxx() jest zbędne`,
+    `withXxx() kolidowałoby z akcesorami bez prefiksu`],
+ c:[0]},
+{q:`Projektujesz domenę z użyciem rekordów i chcesz współdzielić część stanu między różnymi strukturami. Jakie są rzeczywiste ograniczenia językowe?`,
+ o:[`Rekordy nie mogą dziedziczyć (poza Record), są final, a kompozycja jest jedynym mechanizmem współdzielenia stanu; nie można też dodać pól instancyjnych`,
+    `Rekordy mogą współdzielić stan przez wspólną klasę bazową`,
+    `Rekordy mogą dodawać pola instancyjne przez dziedziczenie interfejsów`,
+    `Współdzielenie stanu jest możliwe przez mutowalne pola statyczne komponentów`],
+ c:[0]},
+{q:`Które stwierdzenie o konstruktorze kompaktowym rekordu jest prawdziwe?`,
+ o:[`Pozwala na walidację i normalizację parametrów PRZED przypisaniem do pól; nie może zmienić sygnatury ani typów, a kończy się automatycznym przypisaniem wszystkich pól`,
+    `Musi jawnie przypisać wszystkie pola przez this.x = x`,
+    `Może zmienić typy parametrów na ich podtypy`,
+    `Wykonuje się PO przypisaniu pól, więc walidacja jest niemożliwa`],
+ c:[0]},
+{q:`W jakim stopniu mechanizm deserializacji gwarantuje zachowanie niezmienników zdefiniowanych w rekordzie?`,
+ o:[`Standardowa deserializacja JVM omija konstruktor, ale większość bibliotek JSON używa konstruktora rekordu, więc walidacje są zachowane; nie chroni to przed deserializacją refleksją omijającą konstruktor`,
+    `Deserializacja zawsze omija konstruktor, więc niezmienniki nigdy nie działają`,
+    `Deserializacja zawsze wymusza konstruktor kanoniczny, gwarantując niezmienniki w 100%`,
+    `Rekordów nie można deserializować z zewnętrznych źródeł`],
+ c:[0]},
+{q:`Rekord lokalny zdefiniowany wewnątrz metody — jak wchodzi w interakcję ze zmiennymi otoczenia?`,
+ o:[`Zachowuje się jak klasa lokalna — może przechwytywać zmienne otoczenia tylko jeśli są effectively final i nie może ich modyfikować`,
+    `Może modyfikować dowolne zmienne lokalne otoczenia`,
+    `Nie ma dostępu do żadnych zmiennych otoczenia`,
+    `Może przechwytywać tylko pola statyczne klasy zewnętrznej`],
+ c:[0]},
+{q:`Komponent rekordu przechowuje listę elementów. Jakie są rzeczywiste gwarancje niezmienności stanu całej instancji?`,
+ o:[`To "płytka" niemutowalność — referencja do listy jest final, ale sama lista jest mutowalna; modyfikacja jej zawartości (list.add) jest dozwolona i zmienia stan rekordu`,
+    `Rekord czyni listę całkowicie niemodyfikowalną automatycznie`,
+    `Lista jest kopiowana przy każdym dostępie, więc oryginał jest chroniony`,
+    `Modyfikacja listy rzuca UnsupportedOperationException`],
+ c:[0]},
+{q:`Programista decyduje się ręcznie nadpisać automatycznie generowany akcesor konkretnego komponentu rekordu. Czy to dozwolone?`,
+ o:[`Tak — można nadpisać dowolny akcesor, zmieniając jego implementację, ale NIE można zmienić jego sygnatury ani typu zwracanego`,
+    `Nie — akcesory są generowane automatycznie i są nieusuwalne/niezmienne`,
+    `Dozwolone tylko, jeśli zmieni się też nazwę komponentu`,
+    `Można dowolnie zmienić typ zwracany akcesora`],
+ c:[0]},
+{q:`Framework musi dynamicznie identyfikować struktury rekordowe i pobierać metadane o ich komponentach w runtime. Jak to zrobić?`,
+ o:[`Użyć refleksji — sprawdzić isRecord(), a następnie pobrać komponenty przez getRecordComponents() (nazwa, typ, akcesor)`,
+    `Operator instanceof Record sprawdza typ, ale komponentów nie da się pobrać`,
+    `Adnotacja @Record udostępnia metadane w runtime`,
+    `Metoda Class.getFields() zwraca komponenty rekordu w kolejności`],
+ c:[0]},
+{q:`Na deklaracji komponentu rekordu umieszczono adnotację walidacyjną. Jak kompilator zarządza jej rozmieszczeniem?`,
+ o:[`Propaguje adnotację na wszystkie cele zgodne z jej @Target: parametr konstruktora kanonicznego, pole instancyjne oraz metodę akcesora`,
+    `Adnotacja działa wyłącznie na parametrze konstruktora`,
+    `Adnotacja jest ignorowana na komponentach rekordu`,
+    `Adnotacja musi zostać powtórzona ręcznie w każdym miejscu`],
+ c:[0]},
+{q:`Biblioteka chce owinąć instancję w obiekt pośredniczący przez dynamiczne generowanie klas potomnych w runtime. Jak rekord wpływa na to podejście?`,
+ o:[`Rekord jest final, więc biblioteki generujące podklasy (np. CGLIB) nie mogą go rozszerzyć — trzeba użyć interfejsu lub kompozycji/proxy na interfejsie`,
+    `Rekord można swobodnie rozszerzać przez proxy, bo nie jest final`,
+    `Proxy zadziała, bo rekord dziedziczy po java.lang.Record`,
+    `Rekordów nie da się w ogóle używać z bibliotekami proxy`],
+ c:[0]},
+{q:`Komponentem rekordu jest tablica liczbowa, a obiekt jest jednocześnie odczytywany i modyfikowany przez wiele wątków. Co gwarantuje rekord?`,
+ o:[`Rekord nie zapewnia bezpieczeństwa wątkowego zawartości tablicy — referencja jest final (bezpieczna), ale zawartość wymaga ręcznej synchronizacji`,
+    `Rekord automatycznie synchronizuje dostęp do tablicy`,
+    `Tablica jest niemodyfikowalna, więc wątki są zawsze bezpieczne`,
+    `Rekord tworzy osobną kopię tablicy dla każdego wątku`],
+ c:[0]},
+// ---------- INTERFEJSY ----------
+{q:`Interfejs Printable ma default print(), interfejs Exportable też ma default print() (inną). Klasa Document implementuje oba i nie nadpisuje print(). Co się stanie?`,
+ o:[`Błąd kompilacji — klasa musi jawnie nadpisać print() i wskazać, której implementacji użyć`,
+    `Użyta zostanie implementacja z Printable (pierwszy interfejs)`,
+    `Użyta zostanie implementacja z Exportable (ostatni interfejs)`,
+    `Kompilator wybierze losowo jedną z implementacji`],
+ c:[0]},
+{q:`Programista deklaruje pole w interfejsie bez modyfikatorów: int MAX_SIZE = 100. Jakie modyfikatory zostaną automatycznie zastosowane?`,
+ o:[`public static final`,
+    `private static final`,
+    `public final (bez static)`,
+    `protected static final`],
+ c:[0]},
+{q:`Interfejs Validator (Java 9) ma prywatną validateFormat() i default validate() ją wywołującą. EmailValidator implementuje Validator. Co jest prawdą o validateFormat()?`,
+ o:[`Jest prywatna — niedostępna dla klasy EmailValidator; tylko validate() (default) może ją wywoływać`,
+    `Jest dostępna dla EmailValidator jak metoda default`,
+    `Błąd kompilacji — interfejsy nie mogą mieć metod prywatnych`,
+    `EmailValidator musi nadpisać validateFormat()`],
+ c:[0]},
+{q:`Interfejs Repository definiuje static createInstance(). Klasa UserRepository implementuje Repository. Programista wywołuje UserRepository.createInstance(). Jaki będzie wynik?`,
+ o:[`Błąd kompilacji — statyczne metody interfejsu NIE są dziedziczone przez klasy implementujące; należy wywołać przez nazwę interfejsu: Repository.createInstance()`,
+    `Działa normalnie — UserRepository dziedziczy metodę statyczną`,
+    `Runtime rzuci NoSuchMethodError`,
+    `Zwróci null, bo metoda nie jest zaimplementowana`],
+ c:[0]},
+{q:`Interfejs A ma default greet() zwracający "Hello from A". Interfejs B rozszerza A i nadpisuje greet() na "Hello from B". Klasa C implementuje B bez nadpisywania. Co zwróci greet() na obiekcie C?`,
+ o:[`"Hello from B" — najbardziej wyspecjalizowany interfejs w hierarchii ma pierwszeństwo`,
+    `"Hello from A" — implementacja z bazowego interfejsu`,
+    `Błąd kompilacji z powodu konfliktu metod default`,
+    `C musi nadpisać greet(), inaczej błąd kompilacji`],
+ c:[0]},
+{q:`Chcesz zapewnić, że każda klasa implementująca interfejs Shape będzie porównywalna z innymi Shape pod względem pola. Które podejście jest najbardziej idiomatyczne?`,
+ o:[`Rozszerzyć Shape o Comparable<Shape> lub zadeklarować abstrakcyjną double getArea() i użyć komparatora/Comparable w klasach konkretnych`,
+    `Dodać do Shape metodę equals() porównującą pola`,
+    `Oznaczyć Shape jako Serializable`,
+    `Użyć metody hashCode() do porównywania wielkości pola`],
+ c:[0]},
+{q:`Która przewaga interfejsu znacznikowego nad adnotacją z retencją RUNTIME jest poprawnie opisana?`,
+ o:[`Interfejs znacznikowy pozwala sprawdzić typ w czasie kompilacji (instanceof), gdy adnotacja wymaga refleksji w runtime — jest bezpieczniejszy i szybszy, ale nie przenosi danych`,
+    `Adnotacja jest zawsze szybsza, bo nie wymaga instanceof`,
+    `Interfejs znacznikowy może przenosić dodatkowe dane, a adnotacja nie`,
+    `Oba mechanizmy działają identycznie w czasie wykonania`],
+ c:[0]},
+{q:`Interfejs EventListener ma jedną metodę abstrakcyjną onEvent() oraz dwie metody default. Czy można użyć lambdy do jego implementacji?`,
+ o:[`Tak — interfejs nadal jest funkcyjny (dokładnie jedna metoda abstrakcyjna); metody default się nie liczą, a lambda implementuje tylko onEvent()`,
+    `Nie — interfejs ma więcej niż jedną metodę, więc lambda nie zadziała`,
+    `Lambda musiałaby zaimplementować wszystkie 3 metody`,
+    `Potrzebna jest adnotacja @FunctionalInterface, inaczej błąd`],
+ c:[0]},
+{q:`AbstractAnimal ma nieabstrakcyjną move(). Interfejs Swimmable ma default move(). Duck dziedziczy po AbstractAnimal i implementuje Swimmable bez nadpisywania move(). Która wersja zostanie wywołana?`,
+ o:[`Wersja z klasy nadrzędnej (AbstractAnimal.move()) — klasa ma pierwszeństwo przed interfejsem`,
+    `Wersja default z interfejsu Swimmable`,
+    `Błąd kompilacji z powodu konfliktu`,
+    `Duck musi nadpisać move(), inaczej błąd`],
+ c:[0]},
+{q:`Interfejs ma 15 metod abstrakcyjnych, a większość klas dostarcza puste implementacje dla 10 z nich. Które rozwiązanie jest zgodne z SOLID?`,
+ o:[`Zasada Segregacji Interfejsów (ISP) — podzielić duży interfejs na mniejsze, wyspecjalizowane`,
+    `Single Responsibility Principle — połączyć wszystkie metody w jedną`,
+    `Dependency Inversion — odwrócić zależności klas`,
+    `Open/Closed — oznaczyć metody jako final`],
+ c:[0]},
+{q:`Klasa BaseService implementuje Configurable z default configure() i chce wewnątrz własnej nadpisanej wersji wywołać domyślną implementację. Która składnia jest poprawna?`,
+ o:[`Configurable.super.configure();`,
+    `super.configure();`,
+    `Configurable.this.configure();`,
+    `Configurable.default.configure();`],
+ c:[0]},
+{q:`Które wymagania jednoznacznie przemawiają za wyborem klasy abstrakcyjnej zamiast interfejsu? (zaznacz wszystkie)`,
+ o:[`Przechowywanie stanu (pól instancyjnych)`,
+    `Konstruktory z logiką inicjalizacji`,
+    `Kontrola dostępu do pól (private/protected)`,
+    `Implementowanie wielu typów jednocześnie przez klasę`],
+ c:[0,1,2]},
+{q:`Interfejs C rozszerza A i B (oba mają default calculate()). C nie nadpisuje calculate(). Klasa D implementuje C bez nadpisywania. Co się stanie podczas kompilacji?`,
+ o:[`Błąd kompilacji — interfejs C MUSI jawnie nadpisać calculate()`,
+    `D użyje implementacji calculate() z interfejsu A`,
+    `Tylko D musi nadpisać calculate(), C jest poprawny`,
+    `Kompilator automatycznie wybierze implementację z B`],
+ c:[0]},
+{q:`Interfejs Cache ma default put() (z logowaniem), która wywołuje abstrakcyjną store(). Jak nazywa się ten wzorzec i jego główna korzyść względem klas abstrakcyjnych?`,
+ o:[`Wariant Template Method w interfejsie — pozwala dostarczyć szkielet algorytmu bez klasy abstrakcyjnej (umożliwiając wielokrotne dziedziczenie typów)`,
+    `Wzorzec Adapter — dostosowanie niezgodnych interfejsów`,
+    `Wzorzec Decorator — dynamiczne dodawanie funkcji`,
+    `Wzorzec Strategy — wymienność algorytmów w runtime`],
+ c:[0]},
+{q:`Po roku chcesz dodać 6. metodę do publicznego interfejsu API bez łamania istniejących implementacji klientów. Które podejście zachowuje kompatybilność?`,
+ o:[`Dodać metodę jako DEFAULT w interfejsie — istniejące implementacje będą działać bez zmian`,
+    `Dodać metodę jako abstract — klienci sami dopiszą implementację`,
+    `Dodać metodę jako static — klienci odziedziczą ją automatycznie`,
+    `Utworzyć całkiem nowy interfejs i wymusić jego implementację`],
+ c:[0]},
+{q:`Interfejs funkcyjny Processor ma process(T input). Chcesz umożliwić kompozycję dwóch procesorów (wynik pierwszego = wejście drugiego). Które podejście zachowuje charakter funkcyjny?`,
+ o:[`Dodać metodę DEFAULT andThen() zwracającą nowy procesor — nadal jedna metoda abstrakcyjna`,
+    `Dodać drugą metodę abstrakcyjną compose()`,
+    `Zmienić interfejs w klasę abstrakcyjną`,
+    `Dodać tylko metodę static łączącą procesory`],
+ c:[0]},
+{q:`Klasa implementuje Comparable<T> i compareTo() zwraca -1, 0, 1. Kolega twierdzi, że należy zwracać wynik odejmowania porównywanych wartości. Kto ma rację?`,
+ o:[`Programista — odejmowanie (this.value - other.value) grozi przepełnieniem dla dużych liczb; lepiej Integer.compare() lub jawne -1, 0, 1`,
+    `Kolega — odejmowanie jest zawsze poprawne i szybsze`,
+    `Obaj się mylą — compareTo() musi zwracać wartość typu boolean`,
+    `Nie ma różnicy — oba podejścia są zawsze równoważne`],
+ c:[0]},
+{q:`Flyable ma default move() zwracający "flying", Drivable ma default move() zwracający "driving". FlyingCar implementuje oba i nadpisuje move() wywołując Flyable.super.move() oraz Drivable.super.move() i łącząc wyniki. Co zwróci move()?`,
+ o:[`Konkatenację wyników, np. "flying driving" (kolejność zależy od implementacji)`,
+    `Tylko "flying" — pierwszy interfejs wygrywa`,
+    `Błąd kompilacji — nie można wywołać super z dwóch interfejsów`,
+    `Zawsze "driving flying" w odwrotnej kolejności`],
+ c:[0]},
+{q:`Interfejsy zawierają rozbudowaną logikę biznesową w metodach default. Które naruszenie zasad SOLID jest najbardziej bezpośrednim skutkiem?`,
+ o:[`Naruszenie SRP (Single Responsibility) — interfejsy powinny definiować kontrakty, a nie zawierać logiki biznesowej`,
+    `Naruszenie ISP — należy podzielić interfejs`,
+    `Naruszenie DIP — odwrócenie zależności`,
+    `Naruszenie LSP — naruszenie podstawialności`],
+ c:[0]},
+{q:`AutoCloseable deklaruje close() throws Exception. Closeable rozszerza go i deklaruje close() throws IOException. Klasa implementuje Closeable. Która deklaracja throws w close() tej klasy jest NIEdozwolona?`,
+ o:[`throws Exception (nadtyp) lub inny niespokrewniony wyjątek kontrolowany`,
+    `throws IOException`,
+    `brak throws`,
+    `throws FileNotFoundException (podtyp)`],
+ c:[0]},
+{q:`Klasa implementuje dwa niezależne interfejsy, z których każdy definiuje metodę default o identycznej sygnaturze. Jak zareaguje kompilator?`,
+ o:[`Błąd kompilacji — klasa MUSI jawnie nadpisać tę metodę`,
+    `Kompilator wybierze implementację z pierwszego interfejsu`,
+    `Działa — obie implementacje zostaną scalone`,
+    `Runtime rzuci wyjątek przy wywołaniu metody`],
+ c:[0]},
+{q:`Od Javy 9 można definiować metody prywatne w interfejsach. Jaki jest główny cel tego rozwiązania?`,
+ o:[`Współdzielenie kodu między metodami default i static wewnątrz interfejsu — poprawa enkapsulacji i eliminacja duplikacji`,
+    `Umożliwienie klasom implementującym wywoływania metod prywatnych interfejsu`,
+    `Zastąpienie metod abstrakcyjnych`,
+    `Ukrywanie pól interfejsu przed klasami`],
+ c:[0]},
+{q:`Projektant próbuje zadeklarować w interfejsie metodę default o sygnaturze identycznej z metodą z klasy Object (np. equals). Jak zareaguje kompilator?`,
+ o:[`Błąd kompilacji — interfejs nie może definiować metody default przesłaniającej metodę z Object`,
+    `Działa — default nadpisze metodę z Object`,
+    `Klasy implementujące użyją wersji z interfejsu`,
+    `Dozwolone tylko dla metody toString()`],
+ c:[0]},
+{q:`Programista przypisuje zmiennej wartość bezpośrednio w ciele interfejsu. Jakie modyfikatory są niejawnie przypisywane?`,
+ o:[`public static final`,
+    `private static final`,
+    `public final (bez static)`,
+    `package-private final`],
+ c:[0]},
+{q:`Interfejs ma jedną własną metodę abstrakcyjną oraz jawnie deklaruje metodę abstrakcyjną odpowiadającą sygnaturze equals. Czy to interfejs funkcyjny?`,
+ o:[`Tak — metody z Object (equals, hashCode, toString) nie są brane pod uwagę; liczy się tylko jedna metoda abstrakcyjna NIE pochodząca z Object`,
+    `Nie — ma dwie metody abstrakcyjne`,
+    `Nie — deklaracja equals czyni go niefunkcyjnym`,
+    `Funkcyjny tylko po dodaniu @FunctionalInterface`],
+ c:[0]},
+{q:`Referencja interfejsu A zostaje jawnie rzutowana na niespokrewniony interfejs B. Co się wydarzy?`,
+ o:[`Kompilacja jest dozwolona (z ostrzeżeniem lub bez); w runtime, jeśli obiekt nie implementuje B, zostanie rzucony ClassCastException`,
+    `Błąd kompilacji w każdym przypadku`,
+    `Rzutowanie zawsze działa w runtime`,
+    `Zwróci null, jeśli typy są niezgodne`],
+ c:[0]},
+{q:`Czy publiczna metoda statyczna w interfejsie może bezpośrednio wywołać metodę default tego samego interfejsu?`,
+ o:[`Nie — metoda statyczna należy do interfejsu, a default jest instancyjna (wymaga obiektu this); nie ma this w kontekście statycznym`,
+    `Tak — metoda statyczna ma dostęp do metod default`,
+    `Tak, ale tylko przez nazwę interfejsu`,
+    `Tak, jeśli metoda default jest public`],
+ c:[0]},
+{q:`Interfejsy zapieczętowane (sealed, Java 15+) — jaki obowiązek nakładają na implementujące je klasy?`,
+ o:[`Muszą być oznaczone jako final, sealed lub non-sealed i jawnie wymienione w klauzuli permits interfejsu`,
+    `Muszą być oznaczone jako abstract`,
+    `Mogą być dowolne, bez żadnych ograniczeń`,
+    `Muszą znajdować się wyłącznie w tym samym pakiecie`],
+ c:[0]},
+{q:`Tworzona jest klasa anonimowa implementująca interfejs. Programista dodaje w niej nową, własną metodę publiczną. Jaka będzie jej użyteczność?`,
+ o:[`Brak użyteczności poza klasą anonimową — metoda jest dostępna TYLKO w bloku, w którym klasa została utworzona`,
+    `Metoda jest dostępna przez referencję typu interfejsu`,
+    `Błąd kompilacji — nie można dodawać własnych metod`,
+    `Metoda staje się częścią interfejsu`],
+ c:[0]},
+{q:`Metoda interfejsu deklaruje throws IOException. Klasa implementująca w nadpisanej metodzie deklaruje throws Exception. Jaki będzie wynik?`,
+ o:[`Błąd kompilacji — Exception jest nadtypem IOException; klasa potomna nie może rozszerzać zbioru wyjątków kontrolowanych`,
+    `Działa — Exception obejmuje IOException`,
+    `Klasa odziedziczy throws IOException`,
+    `Błąd wystąpi dopiero w czasie wykonania`],
+ c:[0]},
+{q:`Klasa abstrakcyjna implementuje interfejs z metodą default, a następnie redeklaruje tę metodę używając słowa abstract. Jakie to rodzi skutki?`,
+ o:[`Dozwolone — klasa "unieważnia" domyślną implementację, czyniąc metodę ponownie abstrakcyjną; konkretne podklasy będą musiały ją zaimplementować`,
+    `Błąd kompilacji`,
+    `Domyślna implementacja z interfejsu nadal obowiązuje`,
+    `Klasa abstrakcyjna musi natychmiast dostarczyć implementację`],
+ c:[0]},
+{q:`Czym podyktowany jest częsty wybór pustych interfejsów znacznikowych (np. Cloneable) zamiast adnotacji do flagowania klas?`,
+ o:[`Interfejs znacznikowy pozwala sprawdzić cechę w czasie KOMPILACJI (instanceof), gdy adnotacja wymaga refleksji w runtime — jest bezpieczniejszy, szybszy i nie wymaga refleksji`,
+    `Adnotacje są zawsze szybsze i bezpieczniejsze`,
+    `Interfejsy znacznikowe mogą przenosić dane, a adnotacje nie`,
+    `Nie ma między nimi żadnej różnicy`],
+ c:[0]},
+{q:`Interfejsy mają całkowity zakaz deklarowania zmiennych instancyjnych. Jakie zjawisko architektoniczne to powstrzymuje?`,
+ o:[`Problem diamentowy i spójność stanu — gdyby interfejsy miały stan, wielokrotna implementacja z tymi samymi polami powodowałaby niejednoznaczność`,
+    `Brak wystarczającej pamięci w JVM`,
+    `Spadek wydajności kompilacji`,
+    `Ograniczenie składniowe wprowadzone bez konkretnej przyczyny`],
+ c:[0]},
+{q:`Klasa implementuje dwa interfejsy z metodą default. Jak jawnie odwołać się do implementacji z wybranego interfejsu?`,
+ o:[`NazwaInterfejsu.super.nazwaMetody()`,
+    `super.nazwaMetody()`,
+    `NazwaInterfejsu.nazwaMetody()`,
+    `this.NazwaInterfejsu.nazwaMetody()`],
+ c:[0]},
+{q:`W którym momencie cyklu życia programu następuje statyczna inicjalizacja interfejsu (wg JVM)?`,
+ o:[`Przy pierwszym użyciu jakiegokolwiek jego statycznego pola lub metody — nie przy samej deklaracji zmiennej tego typu`,
+    `Natychmiast po starcie maszyny wirtualnej`,
+    `W momencie deklaracji zmiennej tego typu`,
+    `Przy pierwszym zaimplementowaniu interfejsu przez klasę`],
+ c:[0]},
+{q:`Klasa implementuje interfejs z publiczną metodą statyczną. Czy klasa może wywołać tę metodę przez własną nazwę?`,
+ o:[`Nie — statyczne metody interfejsu nie są dziedziczone; można je wywołać TYLKO przez nazwę interfejsu`,
+    `Tak — zarówno przez nazwę klasy, jak i interfejsu`,
+    `Nie — nie da się ich wywołać w żaden sposób`,
+    `Tak, ale dopiero po utworzeniu instancji`],
+ c:[0]},
+{q:`Metoda interfejsu deklaruje zwracanie obiektu typu Number. Klasa nadpisująca ustala typ zwracany na Integer. Jak ocenić tę operację?`,
+ o:[`Dozwolone — to kowariantny typ zwracany; Integer jest podtypem Number, więc operacja jest bezpieczna i spełnia LSP`,
+    `Błąd — typ zwracany musi pozostać dokładnie identyczny`,
+    `Dozwolone tylko dla typów prymitywnych`,
+    `Niezgodne z zasadą podstawialności Liskov`],
+ c:[0]},
+{q:`Początkujący deweloper próbuje utworzyć w interfejsie metodę abstrakcyjną z modyfikatorem protected. Dlaczego to się nie powiedzie?`,
+ o:[`Błąd kompilacji — metody interfejsu są domyślnie public abstract; protected jest niedozwolony, bo interfejs definiuje kontrakt publiczny`,
+    `Działa — protected zawęża dostęp metody`,
+    `Metoda staje się package-private`,
+    `Jest to dozwolone dopiero od Javy 9`],
+ c:[0]},
+{q:`Publiczna metoda abstrakcyjna interfejsu zostaje wdrożona w klasie, ale programista zmienia dostęp implementacji na protected. Czy kod się skompiluje?`,
+ o:[`Błąd kompilacji — nadpisująca metoda nie może mieć węższego modyfikatora dostępu; metoda interfejsu jest public, więc implementacja musi być public`,
+    `Działa — protected jest wystarczające`,
+    `Kompilator automatycznie podniesie dostęp do public`,
+    `Tylko ostrzeżenie, ale kod się skompiluje`],
+ c:[0]},
+{q:`Architekt przechowuje stałe konfiguracyjne w polach interfejsu, odczytywane z wielu wątków. Jak rozwiązana jest kwestia współbieżności?`,
+ o:[`Pola interfejsu są niejawnie public static final — współdzielone i niemutowalne, więc odczyty są bezpieczne`,
+    `Wymagają jawnej synchronizacji przy odczycie`,
+    `Każdy wątek otrzymuje własną kopię pola`,
+    `Mogą być modyfikowane przez wątki, co wymaga blokad`],
+ c:[0]},
+// ---------- LAMBDY ----------
+{q:`Które stwierdzenie najlepiej opisuje wyrażenie lambda w Javie?`,
+ o:[`To implementacja interfejsu funkcyjnego w formie zwięzłej, anonimowej funkcji, którą można przekazywać jako wartość`,
+    `To nazwana metoda statyczna klasy`,
+    `To sposób tworzenia klas abstrakcyjnych`,
+    `To mechanizm dziedziczenia wielokrotnego`],
+ c:[0]},
+{q:`Co to jest interfejs funkcyjny w kontekście wyrażeń lambda?`,
+ o:[`Interfejs zawierający DOKŁADNIE JEDNĄ metodę abstrakcyjną (może mieć wiele metod default lub static)`,
+    `Interfejs z wieloma metodami abstrakcyjnymi`,
+    `Interfejs bez żadnych metod`,
+    `Interfejs oznaczony adnotacją @Override`],
+ c:[0]},
+{q:`Adnotacja @FunctionalInterface zostanie zaakceptowana przez kompilator dla interfejsu, który:`,
+ o:[`ma dokładnie jedną metodę abstrakcyjną (nie pochodzącą z Object); może mieć wiele metod default i static`,
+    `ma metody default, niezależnie od liczby abstrakcyjnych`,
+    `ma co najmniej dwie metody abstrakcyjne`,
+    `nie ma żadnych metod default`],
+ c:[0]},
+{q:`Które stwierdzenie o zmiennych używanych wewnątrz wyrażeń lambda jest prawdziwe?`,
+ o:[`Lambda może używać zmiennych lokalnych tylko jeśli są effectively final; pól instancyjnych i statycznych może używać bez ograniczeń`,
+    `Lambda może swobodnie modyfikować dowolne zmienne lokalne`,
+    `Lambda nie ma dostępu do pól instancyjnych`,
+    `Wszystkie używane zmienne muszą być jawnie oznaczone final`],
+ c:[0]},
+{q:`Pojęcie "effectively final" w kontekście lambd oznacza, że zmienna:`,
+ o:[`nie zmienia wartości po inicjalizacji — nie jest jawnie final, ale mogłaby być, bo nigdy nie jest przypisana ponownie`,
+    `jest jawnie oznaczona słowem kluczowym final`,
+    `jest zmienną statyczną klasy`,
+    `zmienia wartość dokładnie raz`],
+ c:[0]},
+{q:`Jakie jest główne uzasadnienie wymagania "effectively final" dla zmiennych lokalnych w lambdach?`,
+ o:[`Gwarancja spójności obserwowanej wartości — lambda może wykonać się później lub w innym wątku; zmienna jest kopiowana, nie współdzielona`,
+    `Oszczędność pamięci na stosie`,
+    `Wymóg wyłącznie składniowy, bez praktycznej przyczyny`,
+    `Zapobieganie zakleszczeniom (deadlock)`],
+ c:[0]},
+{q:`Czym różni się referencja do metody od równoważnego wyrażenia lambda?`,
+ o:[`Referencja to skrót składniowy dla lambdy wywołującej istniejącą metodę; lambda może zawierać dowolny kod, referencja jest zwięźlejsza, ale mniej elastyczna`,
+    `Referencja jest wolniejsza w czasie wykonania`,
+    `Referencja tworzy nową klasę, a lambda nie`,
+    `Nie ma między nimi żadnej różnicy`],
+ c:[0]},
+{q:`Który pakiet Javy zawiera standardowe interfejsy funkcyjne (Predicate, Function, Consumer, Supplier)?`,
+ o:[`java.util.function`,`java.lang.function`,`java.util.stream`,`java.functional`],
+ c:[0]},
+{q:`Interfejs Predicate<T> reprezentuje funkcję, która:`,
+ o:[`przyjmuje argument typu T i zwraca boolean — służy do testowania warunków`,
+    `przyjmuje T i zwraca T`,
+    `nie przyjmuje argumentów i zwraca boolean`,
+    `przyjmuje dwa argumenty i zwraca boolean`],
+ c:[0]},
+{q:`Interfejs Function<T, R> ma metody compose oraz andThen. Jaka jest różnica między nimi?`,
+ o:[`andThen — najpierw wykonuje bieżącą funkcję, potem argument; compose — najpierw argument, potem bieżącą funkcję`,
+    `Odwrotnie: andThen najpierw wykonuje argument, a compose bieżącą funkcję`,
+    `Obie metody działają identycznie`,
+    `compose łączy trzy funkcje, andThen dwie`],
+ c:[0]},
+{q:`Które stwierdzenie o zakresie (scope) wyrażeń lambda jest prawdziwe?`,
+ o:[`Lambda nie wprowadza nowego zakresu — współdzieli zakres z otaczającą metodą; this odnosi się do obiektu otaczającego, nie do lambdy`,
+    `Lambda tworzy własny, nowy zakres zmiennych`,
+    `this wewnątrz lambdy odnosi się do samej lambdy`,
+    `Lambda nie ma dostępu do otaczającego zakresu`],
+ c:[0]},
+{q:`Co zwraca metoda abstrakcyjna interfejsu Supplier<T>?`,
+ o:[`T get() — nie przyjmuje argumentów, zwraca obiekt typu T`,
+    `void accept(T) — przyjmuje T`,
+    `boolean test(T)`,
+    `T apply(T)`],
+ c:[0]},
+{q:`Która z poniższych właściwości NIE jest cechą wyrażeń lambda w Javie?`,
+ o:[`Może swobodnie modyfikować przechwycone zmienne lokalne`,
+    `Może implementować interfejs funkcyjny`,
+    `Może przechwytywać zmienne effectively final`,
+    `Może odwoływać się do pól instancyjnych obiektu otaczającego`],
+ c:[0]},
+{q:`Jak JVM implementuje wyrażenia lambda wewnętrznie (na poziomie bytecode)?`,
+ o:[`Używa invokedynamic do dynamicznego generowania implementacji w runtime; lambda jest przekształcana w metodę prywatną klasy otaczającej`,
+    `Generuje osobny plik .class dla każdej lambdy`,
+    `Tworzy anonimową klasę wewnętrzną już na etapie kompilacji`,
+    `Używa refleksji przy każdym wywołaniu lambdy`],
+ c:[0]},
+{q:`Interfejs BiFunction<T, U, R> różni się od Function<T, R> tym, że:`,
+ o:[`przyjmuje DWA argumenty, podczas gdy Function przyjmuje JEDEN`,
+    `zwraca dwie wartości naraz`,
+    `nie przyjmuje żadnych argumentów`,
+    `nie różni się niczym`],
+ c:[0]},
+{q:`Które stwierdzenie o słowie kluczowym "this" wewnątrz lambdy jest poprawne?`,
+ o:[`this odnosi się do tego samego obiektu, co this w otaczającej metodzie (wiązanie leksykalne) — NIE do instancji lambdy`,
+    `this odnosi się do instancji samej lambdy`,
+    `this odnosi się do null`,
+    `this odnosi się do klasy nadrzędnej obiektu`],
+ c:[0]},
+{q:`Które stwierdzenie o interfejsach UnaryOperator<T> i BinaryOperator<T> jest prawdziwe?`,
+ o:[`UnaryOperator<T> to Function<T, T> (jeden argument, ten sam typ zwracany), a BinaryOperator<T> to BiFunction<T, T, T> (dwa argumenty, ten sam typ)`,
+    `UnaryOperator przyjmuje dwa argumenty`,
+    `BinaryOperator zwraca wartość typu boolean`,
+    `Oba interfejsy nie przyjmują żadnych argumentów`],
+ c:[0]},
+{q:`Jaką rolę pełni metoda andThen w interfejsie Consumer<T>?`,
+ o:[`Łączy dwa Consumery — najpierw wykonuje bieżący, potem przekazany; zwraca nowy Consumer wykonujący oba po kolei`,
+    `Przekazuje wynik pierwszego Consumera jako wejście drugiego`,
+    `Wykonuje tylko jeden z dwóch Consumerów`,
+    `Działa dokładnie jak compose w interfejsie Function`],
+ c:[0]},
+{q:`Czym różni się leniwe (lazy) od chętnego (eager) przetwarzania w kontekście strumieni i lambd?`,
+ o:[`Operacje pośrednie są LENIWE (wykonują się dopiero przy operacji terminalnej), a operacje terminalne są CHĘTNE`,
+    `Operacje pośrednie są chętne, a terminalne leniwe`,
+    `Wszystkie operacje strumieniowe są chętne`,
+    `Lambda wykonuje się natychmiast po utworzeniu`],
+ c:[0]},
+{q:`Który argument najsilniej przemawia za stosowaniem interfejsów funkcyjnych jako parametrów metod zamiast konkretnych klas z jedną metodą?`,
+ o:[`Elastyczność — metoda może być wywołana z lambdą, referencją do metody lub klasą implementującą interfejs`,
+    `Zawsze lepsza wydajność niż klasy konkretne`,
+    `Gwarancja mniejszego zużycia pamięci`,
+    `Wymuszenie jednej, konkretnej implementacji`],
+ c:[0]},
+{q:`W jaki sposób kompilator Javy determinuje docelowy typ wyrażenia lambda?`,
+ o:[`Używa wnioskowania typów na podstawie oczekiwanego typu — analizuje kontekst (przypisanie, argument metody, return)`,
+    `Na podstawie liczby linii kodu w lambdzie`,
+    `Wybiera losowo jeden z dostępnych interfejsów funkcyjnych`,
+    `Na podstawie nazwy zmiennej, do której przypisuje lambdę`],
+ c:[0]},
+{q:`Dlaczego lambda może korzystać ze zmiennych lokalnych otaczającej metody tylko gdy są "effectively final"?`,
+ o:[`Lambda może wykonać się w innym wątku lub później — gdyby zmienna mogła się zmienić, obserwowana w lambdzie wartość byłaby nieprzewidywalna`,
+    `Ponieważ lambda kopiuje cały stos wywołań`,
+    `Ponieważ słowo final przyspiesza kompilację`,
+    `Ponieważ zmienne lokalne są przechowywane na stercie`],
+ c:[0]},
+{q:`Jak prawidłowo obsłużyć wyjątek typu "checked" wewnątrz lambdy przypisanej do interfejsu Consumer?`,
+ o:[`Consumer.accept() nie deklaruje wyjątków — nie można rzucić checked; trzeba obsłużyć go wewnątrz lambdy (try-catch) lub użyć własnego interfejsu (np. ThrowingConsumer)`,
+    `Consumer automatycznie opakowuje checked w RuntimeException`,
+    `Można rzucić dowolny checked exception bez ograniczeń`,
+    `Lambda przekazuje wyjątek do operacji terminalnej strumienia`],
+ c:[0]},
+{q:`Porównując referencję obiekt::metoda z lambdą () -> obiekt.metoda(), jaka jest główna różnica w ewaluacji obiektu docelowego?`,
+ o:[`W referencji obiekt jest obliczany RAZ (w momencie utworzenia referencji), a w lambdzie wyrażenie obiekt jest ewaluowane przy KAŻDYM wywołaniu`,
+    `Odwrotnie — lambda raz, referencja przy każdym wywołaniu`,
+    `Oba obliczają obiekt dokładnie raz`,
+    `Oba obliczają obiekt przy każdym wywołaniu`],
+ c:[0]},
+{q:`W jakiej sytuacji użycie lambdy może spowodować utrzymanie obiektu w pamięci dłużej niż zakładano?`,
+ o:[`Gdy lambda przechwytuje referencję do obiektu (np. this) i jest gdzieś przechowywana (np. w liście) dłużej niż ten obiekt — GC nie może go usunąć`,
+    `Lambdy nigdy nie powodują wycieków pamięci`,
+    `Wyciek powstaje przy każdym użyciu jakiejkolwiek lambdy`,
+    `Tylko wtedy, gdy lambda używa zmiennych statycznych`],
+ c:[0]},
+{q:`Który warunek musi być spełniony, aby interfejs mógł być uznany za funkcyjny?`,
+ o:[`Musi zawierać DOKŁADNIE JEDNĄ metodę abstrakcyjną samodzielnie zdefiniowaną (nie z Object); może mieć dowolnie wiele metod default, static i prywatnych`,
+    `Musi zawierać co najmniej dwie metody abstrakcyjne`,
+    `Nie może zawierać żadnych metod default`,
+    `Musi rozszerzać inny interfejs funkcyjny`],
+ c:[0]},
+{q:`Dlaczego lambdy są bardziej optymalne przy uruchamianiu niż tradycyjne anonimowe klasy wewnętrzne?`,
+ o:[`Nie generują osobnego pliku .class dla każdej lambdy — używają invokedynamic, co pozwala współdzielić implementację i tworzyć ją leniwie`,
+    `Ponieważ są kompilowane bezpośrednio do kodu maszynowego`,
+    `Ponieważ w ogóle nie używają stosu`,
+    `Ponieważ zawsze działają w jednym wątku`],
+ c:[0]},
+{q:`W jakim przypadku użycie lambdy stwarza zagrożenie w środowisku współbieżnym?`,
+ o:[`Gdy przechwytuje referencję do obiektu MUTOWALNEGO współdzielonego między wątkami bez synchronizacji, lub przechowuje stan w polach instancyjnych używanych przez różne wątki`,
+    `Lambdy są zawsze bezpieczne wątkowo`,
+    `Tylko gdy używa zmiennych oznaczonych final`,
+    `Tylko w strumieniach sekwencyjnych`],
+ c:[0]},
+{q:`Jaka jest kluczowa różnica architektoniczna między metodami compose i andThen interfejsu Function?`,
+ o:[`f.andThen(g) oznacza g(f(x)) — najpierw bieżąca, potem przekazana; f.compose(g) oznacza f(g(x)) — najpierw przekazana, potem bieżąca`,
+    `Obie metody działają identycznie`,
+    `compose oznacza najpierw f(x), potem g`,
+    `andThen łączy zawsze trzy funkcje naraz`],
+ c:[0]},
+{q:`Jak kompilator rozwiązuje konflikt, gdy lambda przekazywana do przeciążonej metody pasuje do dwóch różnych interfejsów funkcyjnych?`,
+ o:[`Analizuje oczekiwany typ docelowy na podstawie sygnatury metody i kontekstu; jeśli konflikt pozostaje niejednoznaczny — zgłasza BŁĄD`,
+    `Zawsze wybiera pierwszy pasujący interfejs`,
+    `Zawsze zgłasza błąd kompilacji`,
+    `Wybór następuje losowo w czasie wykonania`],
+ c:[0]},
+{q:`Jakie restrykcje muszą być spełnione, aby instancja lambdy mogła zostać poddana serializacji? (zaznacz wszystkie)`,
+ o:[`Interfejs funkcyjny musi rozszerzać Serializable`,
+    `Wszystkie przechwycone zmienne muszą być serializowalne`,
+    `Klasa otaczająca (jeśli lambda przechwytuje this) musi być serializowalna`,
+    `Lambda musi być oznaczona adnotacją @Serializable`],
+ c:[0,1,2]},
+{q:`Z jakiego powodu wprowadzono odrębny interfejs BinaryOperator zamiast korzystania wyłącznie z ogólnego BiFunction?`,
+ o:[`Semantyka (oba argumenty i wynik tego samego typu), mniej boilerplate'u (jeden parametr typu), metody minBy()/maxBy() oraz specjalizacje prymitywne`,
+    `BinaryOperator jest znacznie szybszy w czasie wykonania`,
+    `BinaryOperator przyjmuje trzy argumenty`,
+    `BiFunction nie istnieje w pakiecie java.util.function`],
+ c:[0]},
+{q:`Dlaczego wewnątrz lambdy dozwolona jest modyfikacja pól instancyjnych klasy otaczającej, a zmiana zmiennych lokalnych metody jest zabroniona?`,
+ o:[`Pola są na stercie i lambda ma do nich dostęp przez this (może modyfikować); zmienne lokalne są na stosie i mogą zniknąć przed wykonaniem lambdy, więc muszą być effectively final`,
+    `Pola i zmienne lokalne są traktowane dokładnie tak samo`,
+    `Pola są na stosie, a zmienne lokalne na stercie`,
+    `Modyfikacja pól instancyjnych również jest zabroniona`],
+ c:[0]},
+{q:`Dlaczego w bibliotekach logujących zaleca się przekazywanie instancji Supplier zamiast bezpośrednio konkatenowanych Stringów?`,
+ o:[`Aby uniknąć niepotrzebnego tworzenia Stringów — bez Supplier string powstaje zawsze (nawet gdy logowanie wyłączone), a z Supplier tylko gdy poziom logowania jest aktywny`,
+    `Supplier szyfruje treść logów`,
+    `Supplier przyspiesza fizyczny zapis na dysk`,
+    `Supplier synchronizuje dostęp do loggera między wątkami`],
+ c:[0]},
+{q:`Jaki jest główny cel istnienia specjalizowanych interfejsów funkcyjnych takich jak IntPredicate czy DoubleFunction?`,
+ o:[`Unikanie autoboxingu — operacje na typach prymitywnych (int, double, long) bez pakowania do obiektów (Integer, Double, Long), co poprawia wydajność`,
+    `Poprawa czytelności kodu źródłowego`,
+    `Wbudowane wsparcie dla wielowątkowości`,
+    `Automatyczna serializacja wyników`],
+ c:[0]},
+{q:`Na który obiekt wskazuje "this" użyte wewnątrz ciała lambdy, w porównaniu do klasy anonimowej?`,
+ o:[`W lambdzie this wskazuje OBIEKT OTACZAJĄCY, a w klasie anonimowej this wskazuje INSTANCJĘ tej klasy anonimowej`,
+    `W obu przypadkach this wskazuje obiekt otaczający`,
+    `W lambdzie this wskazuje samą lambdę`,
+    `W obu przypadkach this wskazuje instancję anonimową`],
+ c:[0]},
+{q:`Jakie konsekwencje niesie usunięcie adnotacji @FunctionalInterface znad interfejsu z jedną metodą abstrakcyjną?`,
+ o:[`Nie zmienia działania interfejsu; konsekwencją jest utrata kontroli kompilatora — brak automatycznego sprawdzenia, czy interfejs nie przestał być funkcyjny`,
+    `Interfejs natychmiast przestaje być funkcyjny`,
+    `Wszystkie istniejące lambdy przestają działać`,
+    `Powoduje błąd kompilacji`],
+ c:[0]},
+{q:`W jaki sposób obecność metod domyślnych w interfejsie wpływa na wyrażenia lambda?`,
+ o:[`Żadnego wpływu — lambda implementuje tylko jedną metodę abstrakcyjną, a metody default są ignorowane (nie trzeba ich nadpisywać)`,
+    `Lambda musi nadpisać wszystkie metody default`,
+    `Metody default uniemożliwiają użycie lambdy`,
+    `Lambda dziedziczy metody default jako abstrakcyjne`],
+ c:[0]},
+{q:`Co się stanie, jeśli parametr lambdy otrzyma tę samą nazwę co zmienna lokalna zadeklarowana w metodzie przed tą lambdą?`,
+ o:[`Błąd kompilacji — nie można przesłonić zmiennej lokalnej parametrem lambdy`,
+    `Działa — parametr lambdy przesłania zmienną lokalną`,
+    `Tylko ostrzeżenie, ale kod się kompiluje`,
+    `Parametr lambdy ma pierwszeństwo nad zmienną`],
+ c:[0]},
+{q:`Przy referencji do konstruktora w postaci Klasa::new, w jaki sposób Java decyduje, który konstruktor zostanie wywołany?`,
+ o:[`Kompilator wybiera konstruktor na podstawie typu oczekiwanego interfejsu funkcyjnego — patrzy na typ zwracany i parametry wejściowe`,
+    `Zawsze wybiera konstruktor bezparametrowy`,
+    `Wybiera konstruktor z największą liczbą parametrów`,
+    `Wybór następuje losowo`],
+ c:[0]},
+// ---------- ENUM ----------
+{q:`Które stwierdzenia dotyczące typów wyliczeniowych (enum) są NIEPOPRAWNE? (zaznacz wszystkie)`,
+ o:[`Enum może dziedziczyć po innej, dowolnej klasie`,
+    `Enum można instancjonować przez operator new`,
+    `Enum może mieć publiczny konstruktor`,
+    `Enum może implementować interfejsy`],
+ c:[0,1,2]},
+{q:`Jakiej metody należy użyć, aby uzyskać tablicę wszystkich wartości zdefiniowanych w danym typie wyliczeniowym?`,
+ o:[`values()`,`getValues()`,`valuesOf()`,`elements()`],
+ c:[0]},
+{q:`Która właściwość dotycząca konstruktora w typie wyliczeniowym jest prawdziwa?`,
+ o:[`Konstruktor enuma jest domyślnie private`,
+    `Konstruktor enuma jest domyślnie public`,
+    `Konstruktor enuma jest domyślnie protected`,
+    `Konstruktor enuma jest domyślnie package-private`],
+ c:[0]},
+{q:`Co zwraca metoda ordinal() zdefiniowana w klasie java.lang.Enum?`,
+ o:[`Pozycję stałej w deklaracji enuma, licząc od zera`,
+    `Nazwę stałej jako String`,
+    `Wartość hashCode stałej`,
+    `Liczbę wszystkich stałych w enumie`],
+ c:[0]},
+{q:`Co się stanie, gdy wywołamy Enum.valueOf() z nazwą, która nie odpowiada żadnej stałej?`,
+ o:[`Zostanie rzucony wyjątek IllegalArgumentException`,
+    `Metoda zwróci null`,
+    `Zostanie rzucony NullPointerException`,
+    `Zostanie rzucony NoSuchElementException`],
+ c:[0]},
+{q:`Które stwierdzenie o użyciu enuma w instrukcji switch jest poprawne?`,
+ o:[`Enum może być używany w switch, a w case podajemy SAME NAZWY stałych (bez nazwy enuma)`,
+    `W case podajemy pełną nazwę w postaci Enum.STALA`,
+    `Enum nie może być używany w instrukcji switch`,
+    `W case podajemy wartość ordinal() stałej`],
+ c:[0]},
+{q:`Chcesz przypisać każdej stałej wyliczeniowej dodatkowe dane (np. kod HTTP i opis). Które podejście jest poprawne?`,
+ o:[`Dodać do enuma pola, konstruktor i gettery`,
+    `Użyć dziedziczenia enuma po klasie zawierającej te dane`,
+    `Trzymać dane w zewnętrznej statycznej mapie poza enumem`,
+    `Niemożliwe — enum nie może mieć pól`],
+ c:[0]},
+{q:`Czym EnumSet różni się od zwykłego HashSet dla typów wyliczeniowych? (zaznacz wszystkie)`,
+ o:[`Wysoka wydajność (operacje na maskach bitowych)`,
+    `Minimalne zużycie pamięci`,
+    `Iteracja w naturalnej kolejności (kolejności deklaracji stałych)`,
+    `Pozwala jednocześnie przechowywać stałe z różnych typów enum`],
+ c:[0,1,2]},
+{q:`Jak zachowuje się metoda compareTo() odziedziczona przez typy wyliczeniowe z java.lang.Enum?`,
+ o:[`Porównuje stałe według kolejności deklaracji (wartości ordinal()) — nie według nazwy ani dodatkowych pól`,
+    `Porównuje stałe alfabetycznie według nazwy`,
+    `Porównuje według wartości dodatkowych pól`,
+    `Porównuje według wartości hashCode`],
+ c:[0]},
+{q:`Które stwierdzenie o serializacji typów wyliczeniowych jest prawdziwe?`,
+ o:[`Enum jest domyślnie bezpieczny — JVM serializuje tylko nazwę stałej, a przy deserializacji odzyskuje tę samą instancję`,
+    `Enum serializuje wszystkie pola każdej stałej`,
+    `Enum wymaga ręcznej implementacji Serializable`,
+    `Deserializacja tworzy nową instancję stałej`],
+ c:[0]},
+{q:`Jak zachowa się JVM podczas deserializacji enuma posiadającego dodatkowe, modyfikowalne pola zmienione przed zapisem?`,
+ o:[`Te pola NIE są serializowane — JVM je ignoruje, odtwarza tylko stałą enuma, a pola otrzymują wartości domyślne`,
+    `Pola są zachowywane i odtwarzane z ich wartościami`,
+    `Deserializacja rzuca wyjątek z powodu modyfikowalnych pól`,
+    `Tworzona jest nowa instancja z nowymi wartościami pól`],
+ c:[0]},
+{q:`Dlaczego implementacja wzorca Singleton przy użyciu typu wyliczeniowego jest uznawana za najbezpieczniejszą architektonicznie?`,
+ o:[`Enum gwarantuje jedną instancję, jest bezpieczny przy serializacji oraz wielowątkowo (JVM zapewnia inicjalizację) i odporny na atak refleksją`,
+    `Bo enum może mieć wiele instancji singletona`,
+    `Bo enum jest w pełni mutowalny`,
+    `Bo enum nie wymaga żadnego konstruktora`],
+ c:[0]},
+{q:`Jak wewnętrznie ewaluowana jest struktura EnumSet dla wyliczenia posiadającego 40 elementów?`,
+ o:[`Używa jednej zmiennej typu long (64 bity) jako maski bitowej — dla 40 elementów wystarczy jeden long; dla enumów ponad 64 elementy używa tablicy long[]`,
+    `Używa tablicy obiektów reprezentujących stałe`,
+    `Wewnętrznie używa HashMap`,
+    `Tworzy 40 osobnych obiektów pomocniczych`],
+ c:[0]},
+{q:`Student próbuje stworzyć enum dziedziczący po klasie bazowej ze wspólną logiką, ale kompilator zgłasza błąd. Jaka zasada jest tego przyczyną?`,
+ o:[`Enum już niejawnie dziedziczy po java.lang.Enum, a Java nie wspiera dziedziczenia wielokrotnego — nie można dziedziczyć po innej klasie`,
+    `Enum nie może w ogóle posiadać metod`,
+    `Klasa bazowa musiałaby być abstrakcyjna`,
+    `Enum nie może implementować interfejsów`],
+ c:[0]},
+{q:`Programista wywołuje statyczną metodę values() do iteracji po enumie. Gdzie fizycznie znajduje się implementacja tej metody?`,
+ o:[`values() jest generowane przez kompilator — nie ma jej ani w java.lang.Enum, ani w JDK`,
+    `Znajduje się w klasie java.lang.Enum`,
+    `Znajduje się w klasie java.util.EnumSet`,
+    `Jest metodą natywną wbudowaną w JVM`],
+ c:[0]},
+{q:`W code review zauważasz enum z modyfikowalnymi polami stanu i setterami. Jakie jest największe zagrożenie w aplikacji webowej?`,
+ o:[`Enum jest singletonem — jeden obiekt współdzielony przez całą aplikację; zmiana stanu w jednym miejscu wpływa na wszystkie inne`,
+    `Enum tworzy nową kopię dla każdego użycia`,
+    `Settery w enumie są po cichu ignorowane`,
+    `Brak zagrożenia — pola enuma są lokalne dla wątku`],
+ c:[0]},
+{q:`Instrukcja switch używa enuma. Zmieniono kolejność stałych w kodzie enuma, ale moduł ze switchem nie został zrekompilowany. Co chroni aplikację?`,
+ o:[`Brak mechanizmu — switch będzie działać według starych numerów (ordinal), a stałe dostaną nowe → błędne sterowanie przepływem`,
+    `Switch używa nazw stałych, więc jest w pełni bezpieczny`,
+    `Kompilator wykryje niezgodność i przerwie program`,
+    `JVM automatycznie zrekompiluje moduł ze switchem`],
+ c:[0]},
+{q:`Każdy element enuma implementuje własną wersję metody abstrakcyjnej zdefiniowanej w tym enumie. Jak JVM traktuje te implementacje?`,
+ o:[`Każda stała to oddzielna klasa anonimowa generowana przez kompilator — tworzy on dla każdej stałej podklasę enuma z własną implementacją metody`,
+    `Wszystkie stałe współdzielą jedną wspólną implementację`,
+    `Błąd — enum nie może mieć metod abstrakcyjnych`,
+    `Implementacja jest wybierana w runtime przez refleksję`],
+ c:[0]},
+{q:`W jakich okolicznościach Garbage Collector usunie obiekty reprezentujące konkretne elementy wyliczenia ze sterty?`,
+ o:[`Nigdy — stałe enuma są przechowywane w polach static final i istnieją przez cały czas życia aplikacji`,
+    `Gdy żadna zmienna już ich nie referencuje`,
+    `Po zakończeniu metody, w której zostały użyte`,
+    `Przy każdym cyklu pracy Garbage Collectora`],
+ c:[0]},
+{q:`Junior developer proponuje utrwalanie wartości enuma w bazie poprzez zapis wyniku metody ordinal(). Jakie jest zagrożenie?`,
+ o:[`Gdy zmienisz kolejność stałych, ordinal() zmieni znaczenie → dane w bazie staną się błędne; lepiej zapisywać name()`,
+    `ordinal() jest zawsze stabilny, więc nie ma zagrożenia`,
+    `name() zajmuje zbyt dużo miejsca w bazie`,
+    `Nie ma żadnego zagrożenia w tym podejściu`],
+ c:[0]},
+// ---------- GENERYKI ----------
+{q:`Które stwierdzenie najlepiej opisuje zjawisko type erasure w Javie?`,
+ o:[`Kompilator usuwa informacje o typach generycznych (List<String> staje się List) — w bytecode nie ma już <String>; służy to zachowaniu wstecznej kompatybilności`,
+    `Type erasure usuwa typy w runtime, ale zachowuje je w pełni w bytecode`,
+    `Type erasure zamienia wszystkie typy generyczne na String`,
+    `Type erasure dotyczy wyłącznie tablic`],
+ c:[0]},
+{q:`Jaka jest różnica między List<? extends Number> a List<? super Number>?`,
+ o:[`? extends Number — czytasz elementy jako Number (producent), nie możesz dodawać; ? super Number — możesz dodać Number (konsument)`,
+    `Odwrotnie — extends pozwala dodawać, a super tylko czytać`,
+    `Oba pozwalają dodawać dowolne liczby`,
+    `Oba całkowicie blokują odczyt elementów`],
+ c:[0]},
+{q:`Co się stanie przy próbie sprawdzenia w runtime, czy obiekt jest instancją List<String> operatorem instanceof?`,
+ o:[`Błąd kompilacji — z powodu type erasure nie można sprawdzić typu generycznego; dozwolone jest tylko instanceof List<?>`,
+    `Działa i poprawnie sprawdza typ generyczny w runtime`,
+    `Zawsze zwraca false`,
+    `Runtime rzuca ClassCastException`],
+ c:[0]},
+{q:`Która z poniższych deklaracji metody generycznej jest NIEpoprawna składniowo?`,
+ o:[`public static T <T> method(T t)`,
+    `public static <T> T method(T t)`,
+    `public static <T> void method(T t)`,
+    `public <T> T method(T t)`],
+ c:[0]},
+{q:`Czym jest raw type i jakie jest jego główne ryzyko?`,
+ o:[`Używanie typu generycznego bez parametru (np. List zamiast List<String>) — ryzykiem jest utrata bezpieczeństwa typów`,
+    `Typ prymitywny używany jako parametr generyczny`,
+    `Typ z wieloma parametrami generycznymi`,
+    `Typ generyczny oznaczony jako final`],
+ c:[0]},
+{q:`Które stwierdzenie o kowariancji tablic najlepiej wyjaśnia, dlaczego typy generyczne nie są kowariantne?`,
+ o:[`Tablice są kowariantne (String[] jest podtypem Object[]) — wrzucenie Integer do String[] da błąd w runtime; generyki są niekowariantne, bo wymuszają sprawdzanie w kompilacji (bezpieczniej)`,
+    `Tablice są niekowariantne, a generyki kowariantne`,
+    `Zarówno tablice, jak i generyki są kowariantne`,
+    `Tablice sprawdzają typy wyłącznie w czasie kompilacji`],
+ c:[0]},
+{q:`Co oznacza zapis <T extends Comparable<? super T>>?`,
+ o:[`T musi implementować Comparable, który może porównywać T lub jego nadtyp`,
+    `T musi być nadtypem interfejsu Comparable`,
+    `T musi być podtypem dowolnej klasy`,
+    `Comparable może porównywać wyłącznie podtypy T`],
+ c:[0]},
+{q:`Który fragment kodu spowoduje błąd kompilacji w związku z użyciem typów generycznych?`,
+ o:[`List<int> list = new ArrayList<>(); — typ prymitywny jako parametr generyczny`,
+    `List<Integer> list = new ArrayList<>();`,
+    `List<? extends Number> list = new ArrayList<Integer>();`,
+    `Map<String, Integer> map = new HashMap<>();`],
+ c:[0]},
+{q:`Jak zachowuje się bounded wildcard <? extends T> w kontekście zapisu do kolekcji?`,
+ o:[`NIE można zapisywać (poza wartością null) — kompilator nie wie, jaki konkretnie to podtyp, więc blokuje dodawanie`,
+    `Można zapisywać dowolne podtypy T`,
+    `Można zapisywać wyłącznie obiekty dokładnie typu T`,
+    `Można zapisywać dowolne obiekty typu Object`],
+ c:[0]},
+{q:`Co oznacza pojęcie heap pollution w kontekście typów generycznych?`,
+ o:[`Sytuacja, gdy zmienna typu generycznego wskazuje na obiekt niezgodnego typu — powstaje przy użyciu raw types lub niebezpiecznych rzutowań`,
+    `Przepełnienie sterty zbyt dużą liczbą obiektów`,
+    `Wyciek pamięci spowodowany referencjami generycznymi`,
+    `Błąd Garbage Collectora przy typach generycznych`],
+ c:[0]},
+{q:`Dlaczego nie można tworzyć tablic typów generycznych (np. new T[10]) wewnątrz klasy generycznej?`,
+ o:[`Z powodu type erasure — w runtime T nie istnieje, więc JVM nie wie, jaką tablicę utworzyć`,
+    `Bo tablice składniowo nie mogą być generyczne`,
+    `Bo T może być wyłącznie typem prymitywnym`,
+    `Bo tablice zawsze muszą mieć stały rozmiar`],
+ c:[0]},
+{q:`Która cecha odróżnia metodę generyczną od klasy generycznej?`,
+ o:[`Metoda generyczna ma własny parametr typu <T> przed typem zwracanym, niezależny od klasy; klasa generyczna definiuje typ na poziomie całej klasy`,
+    `Metoda generyczna nie może przyjmować parametrów`,
+    `Klasa generyczna nie może zawierać metod generycznych`,
+    `Nie ma między nimi żadnej różnicy`],
+ c:[0]},
+{q:`Co to jest wildcard capture i w jakim kontekście jest stosowany?`,
+ o:[`Mechanizm, w którym kompilator automatycznie "przechwytuje" nieznany typ ? i zamienia go na konkretną nazwę w metodzie pomocniczej, aby umożliwić operację`,
+    `Ręczne rzutowanie ? na konkretny typ przez programistę`,
+    `Mechanizm tworzenia tablic generycznych`,
+    `Sposób na ominięcie type erasure w runtime`],
+ c:[0]},
+{q:`Jakie jest zachowanie kompilatora przy wywołaniu metody varargs typów generycznych z adnotacją @SafeVarargs?`,
+ o:[`Tłumi ostrzeżenia o potencjalnym zanieczyszczeniu sterty (heap pollution); używane przy metodach varargs z typami generycznymi`,
+    `Włącza pełne sprawdzanie typów w runtime`,
+    `Zapobiega tworzeniu jakichkolwiek tablic generycznych`,
+    `Wymusza serializację przekazanych argumentów`],
+ c:[0]},
+{q:`Które stwierdzenie dotyczące dziedziczenia i typów generycznych jest poprawne?`,
+ o:[`List<String> NIE JEST podtypem List<Object>`,
+    `List<String> jest podtypem List<Object>`,
+    `List<Object> jest podtypem List<String>`,
+    `List<String> i List<Object> są wzajemnie swoimi podtypami`],
+ c:[0]},
+{q:`Czym różni się <T extends A & B> od dwóch osobnych parametrów <T extends A, U extends B>?`,
+ o:[`<T extends A & B> to JEDEN typ, który musi być jednocześnie podtypem A i B; <T extends A, U extends B> to DWA niezależne typy`,
+    `Oba zapisy oznaczają dokładnie to samo`,
+    `Pierwszy oznacza dwa typy, a drugi jeden`,
+    `Operator & łączy zawsze trzy ograniczenia`],
+ c:[0]},
+{q:`Co to jest super type token i do czego służy?`,
+ o:[`Sposób na zachowanie informacji o typie generycznym w runtime (bo type erasure je kasuje) — np. new TypeReference<List<String>>() {} wykorzystuje anonimowe klasy`,
+    `Sposób na tworzenie tablic generycznych`,
+    `Adnotacja przechowująca typ generyczny`,
+    `Mechanizm rzutowania raw type na typ generyczny`],
+ c:[0]},
+{q:`Jak zachowa się Collections.sort(List<T> list), jeśli T nie implementuje Comparable?`,
+ o:[`Błąd kompilacji — metoda wymaga <T extends Comparable<? super T>>; bez tego sortowanie nie ma sensu`,
+    `Runtime rzuci ClassCastException`,
+    `Posortuje elementy według ich hashCode`,
+    `Zwróci listę bez żadnych zmian`],
+ c:[0]},
+{q:`Która sytuacja poprawnie opisuje przypadek, w którym raw type prowadzi do błędu w runtime mimo braku błędów kompilacji?`,
+ o:[`Przypisanie raw type do List<Integer>, a potem odczyt elementu — ClassCastException w runtime, mimo że kod się skompilował (z ostrzeżeniem)`,
+    `Użycie List<?> i próba dodania do niej elementu`,
+    `Deklaracja List<Integer> z generycznym new ArrayList<>()`,
+    `Iteracja po List<String> pętlą for-each`],
+ c:[0]},
+{q:`Jak kompilator traktuje nieograniczone parametry typu podczas generowania bytecode?`,
+ o:[`Zamienia <T> na Object w kodzie bajtowym`,
+    `Zamienia <T> na konkretny typ użyty przy wywołaniu`,
+    `Zachowuje <T> w pełni w bytecode`,
+    `Zamienia <T> na String`],
+ c:[0]},
+{q:`Zgodnie z regułą PECS, jaki typ parametru zastosować w metodzie dodającej nowe elementy do przekazanej kolekcji?`,
+ o:[`? super T — np. void addAll(List<? super T> dest, List<? extends T> src)`,
+    `? extends T`,
+    `raw type (List bez parametru)`,
+    `List<?>`],
+ c:[0]},
+{q:`Dlaczego Java zabrania bezpośredniego tworzenia instancji tablic generycznych?`,
+ o:[`Tablice znają swój typ w runtime (są reified), a generyki są wymazywane (type erasure) — to dwie sprzeczne koncepcje`,
+    `Tablice nie mogą przechowywać obiektów`,
+    `Generyki są reified, a tablice nie`,
+    `Brakuje na to pamięci w JVM`],
+ c:[0]},
+{q:`W jakiej sytuacji kompilator zgłosi ostrzeżenie o zanieczyszczeniu sterty (heap pollution)?`,
+ o:[`Przy metodach varargs z typami generycznymi (bez @SafeVarargs) oraz przy rzutowaniu na typy generyczne z raw types`,
+    `Przy każdym użyciu jakichkolwiek typów generycznych`,
+    `Wyłącznie przy tablicach typów prymitywnych`,
+    `Przy serializacji obiektów generycznych`],
+ c:[0]},
+{q:`Jaką główną rolę pełnią metody pomostowe (bridge methods) generowane automatycznie przez kompilator?`,
+ o:[`Zachowują polimorfizm po type erasure — np. gdy klasa nadpisuje metodę z interfejsu generycznego`,
+    `Łączą metody pochodzące z różnych interfejsów`,
+    `Tworzą tablice generyczne w runtime`,
+    `Optymalizują szybkość wywołań metod`],
+ c:[0]},
+{q:`Jaka jest najistotniejsza różnica między raw type a kolekcją z nieograniczonym wildcardem (List<?>)?`,
+ o:[`Raw type (List) wyłącza sprawdzanie typów — jest niebezpieczny; List<?> ma typ nieznany, ale bezpieczny — nie można do niego dodać nic poza null`,
+    `Oba są całkowicie identyczne`,
+    `List<?> wyłącza sprawdzanie typów`,
+    `Raw type jest bezpieczniejszy niż List<?>`],
+ c:[0]},
+{q:`Definiujemy parametr generyczny z wieloma ograniczeniami górnymi. Jaka zasada bezwzględnie obowiązuje?`,
+ o:[`Pierwszym ograniczeniem musi być klasa (jeśli jest), a potem interfejsy: <T extends Klasa & Interfejs1 & Interfejs2> — kolejność ma znaczenie`,
+    `Kolejność ograniczeń nie ma żadnego znaczenia`,
+    `Najpierw należy wymienić interfejsy, a potem klasę`,
+    `Można podać tylko jedno ograniczenie górne`],
+ c:[0]},
+{q:`Dlaczego pola statyczne w klasie generycznej nie mogą używać parametrów typu zadeklarowanych na poziomie klasy?`,
+ o:[`Parametr typu <T> należy do instancji obiektu, a pole statyczne jest współdzielone między wszystkimi instancjami (także o różnych T)`,
+    `Pola statyczne mogą używać T, ale tylko przy odczycie`,
+    `T jest zawsze dostępny w kontekście statycznym`,
+    `Pole statyczne tworzy osobną kopię dla każdego T`],
+ c:[0]},
+{q:`Dlaczego niemożliwe jest stworzenie generycznej klasy dziedziczącej po Throwable?`,
+ o:[`JVM nie może sprawdzić catch dla typów generycznych (type erasure) — nie da się napisać catch (MyException<String> e), więc nie można dziedziczyć po Throwable z parametrem generycznym`,
+    `Klasa Throwable jest oznaczona jako final`,
+    `Wyjątki nie mogą posiadać żadnych pól`,
+    `Generyki nie mogą być serializowane`],
+ c:[0]},
+{q:`W jaki sposób refleksja odnosi się do problemu wymazywania typów generycznych?`,
+ o:[`W runtime typy generyczne są wymazane — refleksja widzi List, nie List<String>; informacje o typach są dostępne w sygnaturach metod i polach, ale nie dla zmiennych lokalnych`,
+    `Refleksja widzi pełne typy generyczne w runtime`,
+    `Refleksja w ogóle nie działa z typami generycznymi`,
+    `Refleksja przywraca wszystkie wymazane typy`],
+ c:[0]},
+{q:`Dlaczego kompilator odrzuci przeciążenie dwóch metod różniących się wyłącznie typem argumentów generycznych w kolekcji?`,
+ o:[`Type erasure sprawia, że obie metody mają identyczną sygnaturę w bytecode (np. List), a kompilator na to nie pozwala`,
+    `Działa — kompilator rozróżnia metody po typach generycznych`,
+    `Runtime sam wybiera właściwą metodę`,
+    `Jest to dozwolone tylko dla metod statycznych`],
+ c:[0]},
+{q:`Czym charakteryzuje się przechwytywanie znaków wieloznacznych (wildcard capture) podczas kompilacji?`,
+ o:[`Kompilator automatycznie zamienia ? na konkretny typ T wewnątrz metody pomocniczej, aby umożliwić operację — to mechanizm bezpieczeństwa`,
+    `Ręczne rzutowanie ? na typ Object`,
+    `Tworzenie tablicy z elementem typu ?`,
+    `Usuwanie ? w czasie wykonania`],
+ c:[0]},
+{q:`Adnotacja tłumiąca ostrzeżenia o heap pollution dla varargs generycznych jest obwarowana restrykcjami. Na jakich metodach wolno ją stosować? (zaznacz wszystkie)`,
+ o:[`Na metodach final lub static`,
+    `Na metodach prywatnych`,
+    `Na metodach z parametrem varargs typu generycznego`,
+    `Na dowolnych metodach, które mogą być nadpisane`],
+ c:[0,1,2]},
+{q:`Jaki główny cel przyświeca rekursywnym wiązaniom typów, np. <T extends Comparable<T>>?`,
+ o:[`Gwarantuje, że typ T może porównywać się sam ze sobą`,
+    `Pozwala na dziedziczenie wielokrotne`,
+    `Umożliwia tworzenie tablicy typu T`,
+    `Wymusza serializację typu T`],
+ c:[0]},
+{q:`Dlaczego dobrą praktyką jest unikanie zwracania z metod typów opartych na ograniczonych wildcardach?`,
+ o:[`Zmusza to użytkownika do dalszego używania wildcardów; zwracany typ jest nieprecyzyjny (np. nie da się dodać elementu) — lepiej zwrócić konkretny typ lub T`,
+    `Wildcardy w typie zwracanym przyspieszają działanie`,
+    `Zawsze powodują błąd kompilacji`,
+    `Nie ma żadnego problemu z ich zwracaniem`],
+ c:[0]},
+{q:`Dlaczego lista tekstów nie jest traktowana przez kompilator jako podtyp listy obiektów (List<Object>)?`,
+ o:[`Generyki są inwariantne — dla bezpieczeństwa typów; gdyby były kowariantne, można by do List<String> wrzucić dowolny Object`,
+    `Generyki są kowariantne, dokładnie jak tablice`,
+    `Lista tekstów faktycznie jest podtypem listy obiektów`,
+    `Inwariantność wynika wyłącznie z wydajności`],
+ c:[0]},
+{q:`Czy w klasie pozbawionej parametrów generycznych można zdefiniować metodę z własnymi, niezależnymi parametrami generycznymi?`,
+ o:[`Tak — parametr generyczny metody jest niezależny od klasy`,
+    `Nie — klasa musi być generyczna`,
+    `Tylko dla metod statycznych`,
+    `Tylko dla metod prywatnych`],
+ c:[0]},
+{q:`Interfejs funkcyjny przyjmuje dane typu T i zwraca ten sam typ (Function<T, T>). Jaką wariancję reprezentuje jego parametr?`,
+ o:[`Inwariantność — typ musi być dokładnie taki sam; nie można podstawić String tam, gdzie oczekiwany jest Object`,
+    `Kowariancję`,
+    `Kontrawariancję`,
+    `Biwariancję`],
+ c:[0]},
+{q:`W jakiej sytuacji mechanizm wnioskowania operatora diamentowego (<>) okaże się bezsilny i wymusi jawne podanie typu?`,
+ o:[`Gdy kompilator nie może wywnioskować typu z kontekstu`,
+    `Operator diamentowy zawsze działa i nigdy nie zawodzi`,
+    `Wyłącznie podczas tworzenia tablic`,
+    `Tylko wewnątrz metod statycznych`],
+ c:[0]},
+{q:`Dlaczego stosuje się rzutowanie na typ przecięciowy (intersection type) z generykami w niektórych bibliotekach?`,
+ o:[`Jest potrzebne, gdy chcemy wymusić wiele ograniczeń jednocześnie, np. T extends Serializable & Comparable<T>`,
+    `Do tworzenia tablic generycznych`,
+    `Do omijania mechanizmu type erasure w runtime`,
+    `Do serializacji raw types`],
+ c:[0]},
+// ---------- KOLEKCJE ----------
+{q:`Która z poniższych implementacji interfejsu Map gwarantuje zachowanie kolejności wstawiania elementów?`,
+ o:[`LinkedHashMap — zachowuje kolejność wstawiania`,
+    `TreeMap — sortuje po kluczach`,
+    `HashMap — brak gwarancji kolejności`,
+    `Hashtable — brak gwarancji kolejności`],
+ c:[0]},
+{q:`Jaki jest rzeczywisty efekt wywołania iterator.remove() na obiekcie Iterator pobranym z ArrayList podczas iteracji?`,
+ o:[`Usuwa bieżący element (ostatnio zwrócony przez next()) — to bezpieczna modyfikacja, w przeciwieństwie do list.remove(), która rzuca ConcurrentModificationException`,
+    `Rzuca ConcurrentModificationException`,
+    `Zawsze usuwa pierwszy element listy`,
+    `Nie ma żadnego efektu podczas iteracji`],
+ c:[0]},
+{q:`Co różni interfejsy Comparable i Comparator w kontekście sortowania?`,
+ o:[`Comparable — naturalna kolejność, wewnątrz klasy (int compareTo(T o)); Comparator — zewnętrzna kolejność, osobna klasa (int compare(T o1, T o2))`,
+    `Odwrotnie — Comparable jest zewnętrzny, a Comparator wewnętrzny`,
+    `Oba są implementowane wewnątrz porównywanej klasy`,
+    `Comparator zwraca wartość typu boolean`],
+ c:[0]},
+{q:`Które cechy najdokładniej opisują klasę PriorityQueue z java.util? (zaznacz wszystkie)`,
+ o:[`Jest kolejką priorytetową opartą na kopcu binarnym`,
+    `Najmniejszy element jest na początku (naturalne sortowanie lub Comparator)`,
+    `Operacje offer/poll mają złożoność O(log n) i nie akceptuje wartości null`,
+    `Zachowuje kolejność wstawiania elementów`],
+ c:[0,1,2]},
+{q:`Dlaczego użycie mutowalnego obiektu jako klucza w HashMap jest błędem projektowym?`,
+ o:[`Gdy zmienisz pole klucza, zmieni się jego hashCode() — mapa szuka w złym miejscu, a klucz "ginie" (nie można go znaleźć ani usunąć)`,
+    `HashMap automatycznie aktualizuje hashCode klucza`,
+    `Mutowalne klucze przyspieszają wyszukiwanie`,
+    `Brak problemu — HashMap nie używa hashCode`],
+ c:[0]},
+{q:`Jaką złożoność czasową mają operacje add, remove i contains dla HashSet w przypadku pesymistycznym?`,
+ o:[`O(n) — gdy wszystkie elementy trafiają do tego samego kubełka (słaba funkcja hash)`,
+    `O(1) zawsze, niezależnie od dystrybucji`,
+    `O(log n)`,
+    `O(n²)`],
+ c:[0]},
+{q:`W jaki sposób Collections.unmodifiableList() chroni oryginalną kolekcję przed modyfikacją?`,
+ o:[`Zwraca widok rzucający UnsupportedOperationException przy każdej próbie modyfikacji; oryginalna lista nadal może się zmieniać, ale widok nie`,
+    `Tworzy głęboką, niemodyfikowalną kopię listy`,
+    `Blokuje także modyfikację oryginalnej listy`,
+    `Zwraca null przy próbie modyfikacji`],
+ c:[0]},
+{q:`Co jest główną różnicą między ArrayDeque a LinkedList używanymi jako Deque?`,
+ o:[`ArrayDeque jest szybszy, zużywa mniej pamięci i nie pozwala na null; LinkedList pozwala na null, ale jest wolniejszy i zużywa więcej pamięci`,
+    `Odwrotnie — to LinkedList jest szybszy`,
+    `Oba pozwalają na przechowywanie wartości null`,
+    `Oba mają dokładnie identyczną wydajność`],
+ c:[0]},
+{q:`Kiedy należy preferować TreeSet zamiast HashSet?`,
+ o:[`Gdy potrzebujesz posortowanych elementów lub operacji na zakresach`,
+    `Gdy potrzebujesz maksymalnej wydajności O(1)`,
+    `Gdy chcesz przechowywać wartość null`,
+    `Gdy kolejność elementów nie ma znaczenia`],
+ c:[0]},
+{q:`Jakie jest zachowanie metody putIfAbsent() w HashMap w porównaniu do standardowej put()?`,
+ o:[`put() nadpisuje wartość zawsze, a putIfAbsent() wstawia tylko, gdy klucz jeszcze nie istnieje`,
+    `Odwrotnie — to put() wstawia tylko przy braku klucza`,
+    `Obie metody zawsze nadpisują istniejącą wartość`,
+    `putIfAbsent() usuwa istniejący klucz`],
+ c:[0]},
+{q:`W jakich dokładnie warunkach (od Javy 8) wewnętrzna struktura pojedynczego kubełka HashMap zmienia się z listy wiązanej w zbalansowane drzewo czerwono-czarne?`,
+ o:[`Gdy liczba elementów w jednym kubełku przekroczy 8 ORAZ całkowita liczba elementów w mapie przekroczy 64`,
+    `Gdy liczba elementów w jednym kubełku przekroczy 16`,
+    `Zawsze, gdy mapa ma ponad 100 elementów`,
+    `Gdy hashCode zwróci wartość ujemną`],
+ c:[0]},
+{q:`Architekt narzucił ArrayList zamiast LinkedList do milionów obiektów, mimo częstego wstawiania w środku. Jaka cecha to uzasadnia?`,
+ o:[`ArrayList ma lokalność pamięci (dane leżą obok siebie), a LinkedList to rozproszone, losowe wskaźniki`,
+    `LinkedList zużywa znacznie mniej pamięci`,
+    `ArrayList ma złożoność O(1) przy wstawianiu w środku`,
+    `LinkedList nie obsługuje milionów elementów`],
+ c:[0]},
+{q:`Obiekt umieszczono w HashSet, a następnie setterem zmieniono pole biorące udział w obliczaniu hash. Jak zachowa się struktura przy sprawdzaniu obecności obiektu?`,
+ o:[`Obiekt "ginie" — jest w zbiorze, ale w złym kubełku; contains() zwróci false, a remove() go nie usunie`,
+    `HashSet automatycznie przemieści obiekt do właściwego kubełka`,
+    `contains() nadal poprawnie zwróci true`,
+    `Zostanie rzucony wyjątek przy próbie sprawdzenia`],
+ c:[0]},
+{q:`W jakim scenariuszu użycie CopyOnWriteArrayList przyniesie korzyści wydajnościowe wobec standardowej synchronizacji?`,
+ o:[`Gdy jest dużo odczytów, a bardzo mało zapisów — przy każdym zapisie kopiuje całą tablicę; idealna dla listenerów i cache`,
+    `Gdy jest dużo zapisów, a mało odczytów`,
+    `Gdy potrzebna jest kolekcja posortowana`,
+    `Gdy kolekcja jest używana jednowątkowo`],
+ c:[0]},
+{q:`W jakich przypadkach IdentityHashMap wpływa na poprawność programu w porównaniu do standardowej HashMap?`,
+ o:[`Porównuje klucze przez == (referencja), a nie equals() — przydatna przy serializacji, proxy i frameworkach; dwa różne obiekty równe wg equals są tu traktowane osobno`,
+    `Porównuje klucze przez equals(), jak zwykła mapa`,
+    `Przechowuje wyłącznie unikalne wartości hash`,
+    `Nie pozwala na przechowywanie wartości null`],
+ c:[0]},
+{q:`Co jest ścisłą techniczną przyczyną rzucenia ConcurrentModificationException przez iterator ArrayList (nawet jednowątkowo)?`,
+ o:[`Iterator pamięta liczbę modyfikacji (modCount); jeśli ktoś zmieni listę z pominięciem iteratora, modCount się zmienia i przy następnym next()/remove() iterator wykrywa niezgodność i rzuca wyjątek`,
+    `Wyjątek powstaje tylko w aplikacjach wielowątkowych`,
+    `Powstaje przy każdym wywołaniu metody next()`,
+    `Powstaje, gdy lista jest pusta`],
+ c:[0]},
+{q:`Klasę wstawianą do TreeSet zaprojektowano tak, że compareTo() zwraca 0 dla tego samego id, ale nie nadpisano equals(). Co się stanie przy wstawieniu dwóch takich obiektów?`,
+ o:[`Drugi obiekt NIE zostanie wstawiony — TreeSet używa compareTo() do wykrywania duplikatów; wynik 0 oznacza obiekt identyczny, niezależnie od equals()`,
+    `Oba obiekty zostaną wstawione do zbioru`,
+    `Zostanie rzucony wyjątek`,
+    `TreeSet użyje equals() do porównania obiektów`],
+ c:[0]},
+{q:`Jaka jest przewaga WeakHashMap w module zarządzania sesjami pod kątem mechanizmu Garbage Collectora?`,
+ o:[`Klucze są przechowywane przez słabe referencje — gdy nic poza mapą nie wskazuje na klucz, GC może go usunąć`,
+    `To wartości, a nie klucze, są usuwane przez GC`,
+    `Klucze nigdy nie są usuwane z mapy`,
+    `Mapa automatycznie synchronizuje dostęp między wątkami`],
+ c:[0]},
+{q:`Biblioteka zwraca widok kolekcji opakowany w unmodifiableList. W jakim stopniu dane są faktycznie zabezpieczone przed ingerencją?`,
+ o:[`Modyfikacje przez widok są zablokowane, ale ktoś może zmienić oryginalną listę, a zmiany będą widoczne w widoku — to nie kopia, lecz opakowanie`,
+    `To głęboka kopia, w pełni odizolowana od oryginału`,
+    `Oryginalnej listy również nie można już zmienić`,
+    `Widok tworzy nową listę przy każdej zmianie oryginału`],
+ c:[0]},
+{q:`Podczas iteracji domyślnym iteratorem po PriorityQueue dane nie są poprawnie posortowane. Dlaczego?`,
+ o:[`Iterator pokazuje kolejność w wewnętrznej tablicy (kopcu), a nie priorytetową; tylko poll() wyciąga elementy w kolejności priorytetów`,
+    `Iterator zawsze powinien zwracać posortowane elementy — to błąd JVM`,
+    `To błąd w implementacji PriorityQueue`,
+    `Trzeba wywołać sort() przed rozpoczęciem iteracji`],
+ c:[0]},
+// ---------- STRUMIENIE (STREAM API) ----------
+{q:`Która cecha najlepiej opisuje strumienie (Stream) w Javie?`,
+ o:[`Leniwe, sekwencyjne przetwarzanie danych — Stream nie przechowuje danych, lecz jest przepływem transformującym elementy ze źródła (kolekcji, tablicy, I/O)`,
+    `Stream przechowuje własną kopię wszystkich danych`,
+    `Stream zawsze przetwarza dane równolegle`,
+    `Stream modyfikuje bezpośrednio źródłową kolekcję`],
+ c:[0]},
+{q:`Jaka jest różnica między operacją pośrednią (intermediate) a terminalną (terminal) w Stream API?`,
+ o:[`Pośrednia jest leniwa i zwraca strumień (filter, map, limit); terminalna uruchamia przetwarzanie i zamyka strumień (collect, count, forEach)`,
+    `Odwrotnie — pośrednia uruchamia przetwarzanie, a terminalna zwraca strumień`,
+    `Obie zwracają nowy strumień`,
+    `Obie zamykają strumień`],
+ c:[0]},
+{q:`Które stwierdzenie o flatMap() w porównaniu z map() jest poprawne?`,
+ o:[`map() zamienia 1 element na 1 element, a flatMap() zamienia 1 element na wiele (spłaszcza zagnieżdżone struktury)`,
+    `Odwrotnie — map() zamienia 1 na wiele, a flatMap() 1 na 1`,
+    `Obie zamieniają 1 element na 1`,
+    `flatMap() jedynie filtruje elementy`],
+ c:[0]},
+{q:`Które stwierdzenie o metodzie reduce() jest FAŁSZYWE?`,
+ o:[`reduce() działa wyłącznie dla typów liczbowych`,
+    `reduce() może zwrócić Optional, gdy nie podano wartości początkowej`,
+    `reduce() łączy elementy strumienia w jedną wartość`,
+    `reduce() działa dla dowolnego typu elementów`],
+ c:[0]},
+{q:`Jak działa kolektor Collectors.groupingBy() w Stream API?`,
+ o:[`Grupuje elementy według funkcji klasyfikującej i zwraca Map<K, List<T>>`,
+    `Dzieli strumień na dokładnie dwie grupy (klucz typu boolean)`,
+    `Redukuje strumień do pojedynczej wartości`,
+    `Sortuje wszystkie elementy strumienia`],
+ c:[0]},
+{q:`Która metoda tworzenia strumienia wymaga wywołania operacji terminalnej, aby przetworzyć elementy?`,
+ o:[`Każda — dopiero operacja terminalna uruchamia przetwarzanie; sam strumień (np. przez stream()) nic nie robi`,
+    `Tylko strumienie równoległe`,
+    `Tylko strumienie nieskończone`,
+    `Żadna — strumienie przetwarzają dane od razu`],
+ c:[0]},
+{q:`Co zwróci wywołanie count() na strumieniu po użyciu distinct()?`,
+ o:[`Liczbę unikalnych elementów w strumieniu`,
+    `Liczbę wszystkich elementów, łącznie z duplikatami`,
+    `Zawsze zero`,
+    `Liczbę zduplikowanych elementów`],
+ c:[0]},
+{q:`Które stwierdzenie o strumieniach równoległych (parallel streams) jest poprawne?`,
+ o:[`Dzielą dane na partie i przetwarzają je w wielu wątkach (fork/join); nie gwarantują kolejności`,
+    `Zawsze gwarantują kolejność przetwarzania elementów`,
+    `Zawsze działają wolniej niż strumienie sekwencyjne`,
+    `Wykorzystują wyłącznie jeden wątek`],
+ c:[0]},
+{q:`Jaka jest różnica między findFirst() a findAny() w Stream API?`,
+ o:[`findFirst() zwraca pierwszy element w kolejności napotkania, a findAny() dowolny element (wydajniejszy dla strumieni równoległych)`,
+    `Odwrotnie — findFirst() zwraca dowolny, findAny() pierwszy`,
+    `Oba zawsze zwracają dokładnie ten sam element`,
+    `findAny() zwraca wszystkie pasujące elementy`],
+ c:[0]},
+{q:`Co się stanie, gdy wywołamy operację terminalną na strumieniu, który został już wyczerpany?`,
+ o:[`Zostanie rzucony IllegalStateException — strumienia nie można użyć ponownie`,
+    `Zwróci pusty wynik bez błędu`,
+    `Automatycznie utworzy nowy strumień`,
+    `Zostanie rzucony NullPointerException`],
+ c:[0]},
+{q:`Którego kolektora należy użyć, aby połączyć elementy strumienia String w jeden String z separatorem?`,
+ o:[`Collectors.joining(", ")`,
+    `Collectors.toList()`,
+    `Collectors.concat()`,
+    `Collectors.merging(", ")`],
+ c:[0]},
+{q:`Jaka jest główna różnica między Collectors.toUnmodifiableList() a Collectors.toList()?`,
+ o:[`toList() zwraca listę modyfikowalną (bez gwarancji konkretnej implementacji), a toUnmodifiableList() listę niemodyfikowalną (rzuca wyjątek przy próbie zmiany)`,
+    `Odwrotnie — toList() jest niemodyfikowalna`,
+    `Obie zwracają listy niemodyfikowalne`,
+    `Obie zawsze zwracają instancję ArrayList`],
+ c:[0]},
+{q:`Co oznacza "short-circuit evaluation" w kontekście Stream API?`,
+ o:[`Przetwarzanie może zakończyć się przed dotarciem do końca strumienia (np. limit, findFirst, anyMatch)`,
+    `Przetwarzanie zawsze przechodzi przez cały strumień`,
+    `Mechanizm zwarcia w obsłudze wyjątków`,
+    `Pomijanie wszystkich operacji pośrednich`],
+ c:[0]},
+{q:`Które stwierdzenie o interfejsie Collector jest poprawne?`,
+ o:[`To interfejs do tworzenia kolektorów (np. toList(), groupingBy()) — ma 4 funkcje: supplier, accumulator, combiner i finisher`,
+    `Ma tylko 2 funkcje: map i reduce`,
+    `To interfejs funkcyjny z dokładnie jedną metodą`,
+    `Służy wyłącznie do zliczania elementów`],
+ c:[0]},
+{q:`Jak zachowuje się metoda peek() w Stream API?`,
+ o:[`To operacja pośrednia, która wykonuje akcję na każdym elemencie (np. logowanie), nie zmieniając elementów — głównie do debugowania`,
+    `To operacja terminalna zwracająca pierwszy element`,
+    `Modyfikuje każdy element przepływający przez strumień`,
+    `Usuwa duplikaty ze strumienia`],
+ c:[0]},
+{q:`Która z poniższych metod Stream NIE jest operacją pośrednią?`,
+ o:[`count() — jest operacją terminalną`,
+    `filter() — operacja pośrednia`,
+    `map() — operacja pośrednia`,
+    `distinct() — operacja pośrednia`],
+ c:[0]},
+{q:`Co rozróżnia Collectors.partitioningBy() od Collectors.groupingBy()?`,
+ o:[`partitioningBy() dzieli na 2 grupy (klucz typu boolean), a groupingBy() na dowolną liczbę grup`,
+    `Odwrotnie — partitioningBy() tworzy dowolną liczbę grup`,
+    `Obie dzielą strumień na dokładnie 2 grupy`,
+    `Obie zwracają zwykłą listę`],
+ c:[0]},
+{q:`Które stwierdzenie o strumieniach prymitywnych (IntStream, LongStream, DoubleStream) jest poprawne?`,
+ o:[`Unikają autoboxingu — są wydajniejsze dla typów prostych i mają specjalne metody jak sum() czy average()`,
+    `Są wolniejsze niż strumienie obiektowe`,
+    `Wymagają pakowania wartości do obiektów`,
+    `Nie posiadają żadnych metod agregujących`],
+ c:[0]},
+{q:`Jaka jest rola Collectors.toMap() i co się stanie, gdy dwa elementy zmapują się na ten sam klucz?`,
+ o:[`Domyślnie rzuca IllegalStateException przy kolizji kluczy; można podać funkcję scalającą wartości`,
+    `Automatycznie nadpisuje wartość bez ostrzeżenia`,
+    `Po cichu ignoruje drugi element`,
+    `Tworzy listę wszystkich wartości dla danego klucza`],
+ c:[0]},
+{q:`Które stwierdzenie o Optional w kontekście Stream API jest najbardziej precyzyjne?`,
+ o:[`Optional nie jest strumieniem, ale może być źródłem — jego metoda stream() zwraca strumień 0 lub 1 elementu`,
+    `Optional jest specjalnym rodzajem strumienia`,
+    `Optional zawsze zawiera dokładnie jeden element`,
+    `Optional nie może być w żaden sposób używany ze strumieniami`],
+ c:[0]},
+{q:`Jak środowisko uruchomieniowe zarządza wykonaniem wielu operacji pośrednich w kontekście leniwej ewaluacji?`,
+ o:[`Operacje pośrednie tworzą tylko plan (łańcuch); wykonanie zaczyna się przy operacji terminalnej, a każdy element przechodzi przez wszystkie operacje w jednym przebiegu`,
+    `Każda operacja przetwarza cały strumień osobno, jedna po drugiej`,
+    `Operacje wykonują się natychmiast po ich dodaniu`,
+    `Wszystkie elementy są buforowane przed każdą operacją`],
+ c:[0]},
+{q:`W trybie równoległym programista dodaje elementy bezpośrednio do zewnętrznej, standardowej listy. Jaki będzie główny skutek?`,
+ o:[`Brak bezpieczeństwa wątkowego — konkurencyjny zapis uszkodzi listę; należy używać collect()`,
+    `Jest to w pełni bezpieczne podejście`,
+    `Lista zostanie automatycznie zsynchronizowana`,
+    `Elementy zostaną dodane w idealnej kolejności`],
+ c:[0]},
+{q:`System tworzy nieskończony strumień danych wejściowych. Jak prawidłowo go przetworzyć, by uniknąć zawieszenia aplikacji?`,
+ o:[`Użyć operacji short-circuit — limit(), findFirst(), anyMatch(); bez nich aplikacja zawiśnie`,
+    `Użyć forEach() do przetworzenia wszystkich elementów`,
+    `Strumienie nieskończone są w Javie niedozwolone`,
+    `Użyć collect() do zebrania całej zawartości`],
+ c:[0]},
+{q:`Trzeba pobrać 10 pierwszych elementów spełniających trudny do obliczenia warunek z ogromnego zbioru. Jak kolejność limit i filter wpływa na proces?`,
+ o:[`Najpierw filter (ciężki warunek), potem limit — limit może przejrzeć ogrom danych; najpierw limit, potem filter — bierze tylko pierwsze X elementów bez filtrowania reszty`,
+    `Kolejność limit i filter nie ma żadnego znaczenia`,
+    `limit zawsze wykonuje się jako pierwszy, niezależnie od zapisu`,
+    `filter zawsze przetwarza tylko X elementów`],
+ c:[0]},
+{q:`Dlaczego używanie transformacji strumienia do modyfikowania stanu globalnego aplikacji jest błędem architektonicznym?`,
+ o:[`Przy strumieniu równoległym efekty uboczne prowadzą do race condition; strumienie powinny być bezstanowe`,
+    `Jest to całkowicie bezpieczne w każdym przypadku`,
+    `Powoduje to jedynie nieznaczne spowolnienie`,
+    `Powoduje błąd kompilacji`],
+ c:[0]},
+{q:`Po operacji agregującej na strumieniu podjęto próbę ponownego przefiltrowania tej samej referencji strumienia. Jaki będzie efekt?`,
+ o:[`IllegalStateException — strumienia nie można użyć ponownie po operacji terminalnej`,
+    `Strumień zresetuje się i zadziała automatycznie`,
+    `Zwróci pusty wynik bez błędu`,
+    `Zostanie rzucony NullPointerException`],
+ c:[0]},
+{q:`Jaką rolę pełni parametr tożsamości (identity) w operacji redukcji strumienia?`,
+ o:[`Tożsamość (np. 0 dla sumy) musi być neutralna: combiner(identity, x) = x; zapewnia poprawność wyniku także dla strumieni równoległych`,
+    `To zawsze wartość maksymalna strumienia`,
+    `To pierwszy element strumienia`,
+    `Nie ma żadnego wpływu na wynik`],
+ c:[0]},
+{q:`Otrzymujesz obiekty, z których każdy zawiera kolekcję sub-elementów, i chcesz uzyskać płaską strukturę wszystkich sub-elementów. Czym różni się tu flatMap od map?`,
+ o:[`map() zamienia jeden element na jeden inny, a flatMap() zamienia jeden element na wiele (spłaszcza zagnieżdżoną kolekcję)`,
+    `Odwrotnie — to map() spłaszcza, a flatMap() mapuje 1 na 1`,
+    `Obie spłaszczają zagnieżdżone kolekcje`,
+    `map() łączy wiele kolekcji w jedną`],
+ c:[0]},
+{q:`Chcesz zarejestrować w logach bieżący stan przetwarzanych elementów strumienia, nie ingerując w zwracany wynik. Której operacji użyć?`,
+ o:[`peek() — operacja pośrednia, która podgląda elementy, nie zmieniając ich`,
+    `map() — do zalogowania i zmodyfikowania elementów`,
+    `forEach() w środku łańcucha operacji`,
+    `filter() z efektem ubocznym w predykacie`],
+ c:[0]},
+{q:`Jaki będzie techniczny rezultat wywołania standardowego kolektora grupującego (groupingBy)?`,
+ o:[`Zwraca Map<K, List<T>> — klucz to grupa, a wartość to lista elementów należących do tej grupy`,
+    `Zwraca pojedynczą zredukowaną wartość`,
+    `Zwraca Map<K, Boolean>`,
+    `Zwraca jedną, posortowaną listę`],
+ c:[0]},
+{q:`Dlaczego w wielowątkowym wyszukiwaniu znalezienie absolutnie pierwszego elementu jest mniej optymalne niż znalezienie jakiegokolwiek pasującego?`,
+ o:[`findFirst() musi zachować kolejność napotkania (narzut), a findAny() może wziąć pierwszy lepszy element — jest szybsze, zwłaszcza dla strumieni równoległych`,
+    `findAny() jest zawsze wolniejszy od findFirst()`,
+    `Obie metody mają identyczną wydajność`,
+    `findFirst() całkowicie pomija kolejność elementów`],
+ c:[0]},
+{q:`Przetwarzasz miliony odczytów liczb całkowitych i wybierasz dedykowane strumienie dla typów prostych zamiast strumieni obiektowych. Co zyskujesz?`,
+ o:[`Brak autoboxingu — mniejsze zużycie pamięci (RAM) i szybsze przetwarzanie`,
+    `Lepszą czytelność kodu źródłowego`,
+    `Automatyczną równoległość przetwarzania`,
+    `Większą precyzję obliczeń`],
+ c:[0]},
+{q:`Zasilasz strumień nieuporządkowaną kolekcją zapewniającą unikalność (zbiorem). Jak wpłynie to na operacje zależne od pozycji, np. limit?`,
+ o:[`Wyniki operacji zależnych od pozycji (limit, skip) będą nieprzewidywalne — bo zbiór nie ma określonej kolejności`,
+    `Operacje pozycyjne zadziałają identycznie jak na liście`,
+    `Zbiór zawsze zachowuje kolejność wstawiania`,
+    `Operacje limit i skip są zabronione dla zbiorów`],
+ c:[0]},
+{q:`Dlaczego metody wyłuskujące wartość maksymalną nie zwracają od razu szukanego typu, lecz opakowanie (Optional)?`,
+ o:[`Strumień może być pusty — Optional zmusza do obsłużenia tego przypadku (zamiast zwracać null lub rzucać wyjątek)`,
+    `Optional przyspiesza samo wyszukiwanie maksimum`,
+    `max() zawsze zwraca element, więc Optional jest zbędny`,
+    `Optional pozwala zwrócić wiele wyników jednocześnie`],
+ c:[0]},
+{q:`Jaka kategoria operacji pośrednich powoduje drastyczne skoki zużycia pamięci (np. sortowanie czy usuwanie duplikatów)?`,
+ o:[`Operacje STANOWE (sorted, distinct, limit, skip) — muszą przechowywać elementy w pamięci`,
+    `Operacje bezstanowe (map, filter) buforujące dane`,
+    `Operacje terminalne przechowujące cały strumień`,
+    `Wszystkie operacje pośrednie są bezstanowe`],
+ c:[0]},
+{q:`Budujesz mapę przez kolektor, a w danych źródłowych pojawia się drugi identyczny klucz. Co się stanie przy użyciu podstawowego toMap() bez dodatkowych argumentów?`,
+ o:[`IllegalStateException — trzeba dodać funkcję scalającą, np. (v1, v2) -> v1`,
+    `Wartość zostanie automatycznie nadpisana`,
+    `Duplikat zostanie po cichu zignorowany`,
+    `Powstanie lista wszystkich wartości dla klucza`],
+ c:[0]},
+{q:`Chcesz odciąć nagłówki z posortowanego chronologicznie dziennika. Jaka jest przewaga operacji warunkowego odrzucania (dropWhile) nad klasycznym filtrem?`,
+ o:[`filter() sprawdza wszystkie elementy, a dropWhile() odrzuca tylko nagłówek — gdy warunek przestaje obowiązywać, przepuszcza resztę bez sprawdzania, co jest szybsze dla danych posortowanych`,
+    `Odwrotnie — to dropWhile sprawdza wszystkie elementy`,
+    `Obie operacje sprawdzają każdy element strumienia`,
+    `dropWhile usuwa elementy z końca strumienia`],
+ c:[0]},
+/*__INSERT_QUESTIONS__*/
+];
+
+/* =========================================================
+   SILNIK APLIKACJI
+   ========================================================= */
+const LETTERS = ['A','B','C','D','E','F'];
+
+const state = {
+  count: 20,
+  quiz: [],          // wylosowane pytania (kopie z dodanym polem .answer = Set)
+  current: 0,
+  answers: [],       // tablica Set() wybranych indeksów dla każdego pytania
+  startTime: null,
+  startDate: null,
+  timerId: null,
+  elapsed: 0,
+  finished: false
+};
+
+// --- pomocnicze ---
+const $ = id => document.getElementById(id);
+function show(screen){
+  ['setup','quiz','results','review'].forEach(s=>$('screen-'+s).classList.add('hidden'));
+  $('screen-'+screen).classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function fmtTime(sec){
+  const m = Math.floor(sec/60), s = sec%60;
+  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+// --- SETUP ---
+function initSetup(){
+  $('poolCount').textContent = QUESTIONS.length;
+  $('maxPool').textContent = QUESTIONS.length;
+  $('customCount').max = QUESTIONS.length;
+
+  document.querySelectorAll('.count-opt').forEach(el=>{
+    el.addEventListener('click',()=>{
+      document.querySelectorAll('.count-opt').forEach(o=>o.classList.remove('active'));
+      el.classList.add('active');
+      state.count = parseInt(el.dataset.count);
+      $('customCount').value = '';
+    });
+  });
+  $('customCount').addEventListener('input',e=>{
+    const v = parseInt(e.target.value);
+    if(v>0){
+      document.querySelectorAll('.count-opt').forEach(o=>o.classList.remove('active'));
+      state.count = Math.min(v, QUESTIONS.length);
+    }
+  });
+  $('startBtn').addEventListener('click',startTest);
+}
+
+// --- START ---
+function startTest(){
+  let n = state.count;
+  const custom = parseInt($('customCount').value);
+  if(custom>0) n = Math.min(custom, QUESTIONS.length);
+  n = Math.min(n, QUESTIONS.length);
+  state.count = n;
+
+  // losowanie pytań + losowa kolejność opcji w obrębie pytania
+  state.quiz = shuffle(QUESTIONS).slice(0, n).map(q=>{
+    const order = shuffle(q.o.map((_,i)=>i));            // permutacja opcji
+    return {
+      q: q.q,
+      o: order.map(i=>q.o[i]),
+      c: order.map((origIdx,newIdx)=>({origIdx,newIdx}))
+             .filter(x=>q.c.includes(x.origIdx))
+             .map(x=>x.newIdx)
+    };
+  });
+
+  state.answers = state.quiz.map(()=>new Set());
+  state.current = 0;
+  state.elapsed = 0;
+  state.finished = false;
+  state.startDate = new Date();
+
+  $('totNum').textContent = n;
+  startTimer();
+  buildNavigator();
+  renderQuestion();
+  show('quiz');
+}
+
+// --- TIMER ---
+function startTimer(){
+  clearInterval(state.timerId);
+  state.startTime = Date.now();
+  $('timerDisplay').textContent = '00:00';
+  state.timerId = setInterval(()=>{
+    state.elapsed = Math.floor((Date.now()-state.startTime)/1000);
+    $('timerDisplay').textContent = fmtTime(state.elapsed);
+  },1000);
+}
+function stopTimer(){ clearInterval(state.timerId); state.timerId=null; }
+
+// --- RENDER QUESTION ---
+function renderQuestion(){
+  const i = state.current;
+  const q = state.quiz[i];
+  const multi = q.c.length>1;
+  const sel = state.answers[i];
+
+  let html = '';
+  html += '<span class="q-tag">Pytanie '+(i+1)+'</span>';
+  html += '<div class="q-text">'+escapeHtml(q.q)+'</div>';
+  html += '<div class="q-hint">'+(multi
+      ? '⚑ Zaznacz wszystkie poprawne odpowiedzi (może być ich kilka)'
+      : '◉ Zaznacz poprawne odpowiedzi (może być jedna lub więcej)')+'</div>';
+  html += '<div class="options">';
+  q.o.forEach((opt,idx)=>{
+    const checked = sel.has(idx);
+    html += '<label class="opt'+(checked?' checked':'')+'" data-idx="'+idx+'">'+
+              '<input type="checkbox" '+(checked?'checked':'')+'>'+
+              '<span class="letter">'+LETTERS[idx]+'</span>'+
+              '<span class="opt-text">'+escapeHtml(opt)+'</span>'+
+            '</label>';
+  });
+  html += '</div>';
+  $('questionArea').innerHTML = html;
+
+  // listenery opcji
+  $('questionArea').querySelectorAll('.opt').forEach(label=>{
+    const input = label.querySelector('input');
+    input.addEventListener('change',()=>{
+      const idx = parseInt(label.dataset.idx);
+      if(input.checked){ sel.add(idx); label.classList.add('checked'); }
+      else { sel.delete(idx); label.classList.remove('checked'); }
+      updateProgress();
+      updateNavigator();
+    });
+  });
+
+  $('curNum').textContent = i+1;
+  $('prevBtn').disabled = (i===0);
+  $('nextBtn').disabled = (i===state.quiz.length-1);
+  updateProgress();
+  updateNavigator();
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// --- PROGRESS ---
+function updateProgress(){
+  const answered = state.answers.filter(s=>s.size>0).length;
+  const total = state.quiz.length;
+  const pct = Math.round((answered/total)*100);
+  $('progressBar').style.width = pct+'%';
+  $('progressPct').textContent = pct+'%';
+  $('answeredCount').textContent = answered;
+}
+
+// --- NAVIGATOR ---
+function buildNavigator(){
+  let html='';
+  state.quiz.forEach((_,i)=>{
+    html += '<div class="nav-dot" data-i="'+i+'">'+(i+1)+'</div>';
+  });
+  $('navGrid').innerHTML = html;
+  $('navGrid').querySelectorAll('.nav-dot').forEach(d=>{
+    d.addEventListener('click',()=>{ state.current = parseInt(d.dataset.i); renderQuestion(); });
+  });
+}
+function updateNavigator(){
+  $('navGrid').querySelectorAll('.nav-dot').forEach(d=>{
+    const i = parseInt(d.dataset.i);
+    d.classList.toggle('answered', state.answers[i].size>0);
+    d.classList.toggle('current', i===state.current);
+  });
+}
+
+// --- NAV BUTTONS ---
+function bindQuizNav(){
+  $('prevBtn').addEventListener('click',()=>{ if(state.current>0){state.current--;renderQuestion();} });
+  $('nextBtn').addEventListener('click',()=>{ if(state.current<state.quiz.length-1){state.current++;renderQuestion();} });
+  $('finishBtn').addEventListener('click',()=>{
+    const answered = state.answers.filter(s=>s.size>0).length;
+    const unanswered = state.quiz.length - answered;
+    let msg = 'Czy na pewno chcesz zakończyć test?';
+    if(unanswered>0) msg += '\n\nMasz '+unanswered+' nieodpowiedzianych pytań (zostaną policzone jako błędne).';
+    if(confirm(msg)) finishTest();
+  });
+}
+
+// --- FINISH ---
+function isCorrect(qIndex){
+  const q = state.quiz[qIndex];
+  const sel = state.answers[qIndex];
+  if(sel.size!==q.c.length) return false;
+  return q.c.every(idx=>sel.has(idx));
+}
+function finishTest(){
+  stopTimer();
+  state.finished = true;
+
+  let correct = 0;
+  state.quiz.forEach((_,i)=>{ if(isCorrect(i)) correct++; });
+  const total = state.quiz.length;
+  const wrong = total - correct;
+  const pct = (correct/total)*100;
+  const grade = pct<=20?1 : pct<=40?2 : pct<=60?3 : pct<=80?4 : 5;
+
+   // wynik % (z округлением)
+   const displayPct = Number(pct.toFixed(1));
+   $('scorePct').textContent = (displayPct%1===0?displayPct.toFixed(0):displayPct)+'%';
+   // kolor kółka zależny od wyniku — используем conic-gradient для заполнения
+   const circle = $('scoreCircle');
+   let g1,g2;
+   if(pct<40){ g1='#ef4444'; g2='#dc2626'; }
+   else if(pct<60){ g1='#f59e0b'; g2='#d97706'; }
+   else if(pct<80){ g1='#3b82f6'; g2='#2563eb'; }
+   else { g1='#22c55e'; g2='#16a34a'; }
+   const angle = Math.max(0, Math.min(100, pct)) * 3.6; // градусы
+   circle.style.background = `conic-gradient(${g1} 0deg ${angle}deg, #f1f5f6 ${angle}deg 360deg)`;
+
+  $('gradeNum').textContent = grade;
+  $('gradeNum').style.color = grade<=2?'var(--red)':grade===3?'var(--amber)':'var(--green)';
+
+  $('statCorrect').textContent = correct;
+  $('statWrong').textContent = wrong;
+  $('statTime').textContent = fmtTime(state.elapsed);
+  $('statTotal').textContent = total;
+  $('statDate').textContent = state.startDate.toLocaleString('pl-PL');
+
+  show('results');
+}
+
+// --- REVIEW ---
+function showReview(){
+  const wrongItems = [];
+  state.quiz.forEach((q,i)=>{ if(!isCorrect(i)) wrongItems.push(i); });
+
+  $('reviewSummary').textContent = wrongItems.length===0
+    ? 'Gratulacje! Nie popełniłeś żadnego błędu. 🎉'
+    : 'Pytania, na które odpowiedziałeś błędnie ('+wrongItems.length+'):';
+
+  let html='';
+  if(wrongItems.length===0){
+    html = '<div class="review-empty">✅ Wszystkie odpowiedzi poprawne — brak błędów do przeanalizowania!</div>';
+  } else {
+    wrongItems.forEach(i=>{
+      const q = state.quiz[i];
+      const sel = state.answers[i];
+      html += '<div class="review-item">';
+      html += '<div class="ri-num">Pytanie '+(i+1)+'</div>';
+      html += '<div class="ri-q">'+escapeHtml(q.q)+'</div>';
+      q.o.forEach((opt,idx)=>{
+        const isC = q.c.includes(idx);
+        const userPicked = sel.has(idx);
+        let cls='ri-opt ', flags='';
+        if(isC && userPicked){ cls+='is-correct'; flags='✓ poprawna · Twój wybór'; }
+        else if(isC && !userPicked){ cls+='is-correct'; flags='✓ poprawna (pominięta)'; }
+        else if(!isC && userPicked){ cls+='user-wrong'; flags='✗ Twój błędny wybór'; }
+        else { cls+='neutral'; }
+        html += '<div class="'+cls+'">'+
+                  '<span class="ri-letter">'+LETTERS[idx]+'</span>'+
+                  '<span>'+escapeHtml(opt)+'</span>'+
+                  (flags?'<span class="ri-flags">'+flags+'</span>':'')+
+                '</div>';
+      });
+      if(sel.size===0){
+        html += '<div style="font-size:.8rem;color:var(--muted);margin-top:6px;font-style:italic">⚠ Brak odpowiedzi na to pytanie</div>';
+      }
+      html += '</div>';
+    });
+  }
+  $('reviewList').innerHTML = html;
+  show('review');
+}
+
+// --- RETRY ---
+function retry(){
+  stopTimer();
+  // wraca do ekranu konfiguracji, zachowując wybraną liczbę
+  document.querySelectorAll('.count-opt').forEach(o=>{
+    o.classList.toggle('active', parseInt(o.dataset.count)===state.count);
+  });
+  $('customCount').value = '';
+  show('setup');
+}
+
+// --- BIND RESULT/REVIEW BUTTONS ---
+function bindResultNav(){
+  $('showErrorsBtn').addEventListener('click',showReview);
+  $('retryBtn').addEventListener('click',retry);
+  $('retryBtn2').addEventListener('click',retry);
+  $('backToResultsBtn').addEventListener('click',()=>show('results'));
+}
+
+// --- INIT ---
+initSetup();
+bindQuizNav();
+bindResultNav();
+</script>
+</body>
+</html>
